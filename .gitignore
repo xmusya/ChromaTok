@@ -1,0 +1,11 @@
+build/
+tools/
+work/
+__pycache__/
+*.db
+*.db-wal
+*.db-shm
+server/bot.txt
+server/admin.txt
+*.idsig
+*.apk
