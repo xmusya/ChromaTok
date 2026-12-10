@@ -1,4 +1,4 @@
 {
   "api": "https://eur-book-sentence-director.trycloudflare.com",
-  "admin": "https://strategy-admissions-encourage-literature.trycloudflare.com"
+  "admin": "local only: ssh -L 8081:127.0.0.1:8081 -p 8022 xmusya@192.168.1.102 then http://localhost:8081"
 }
