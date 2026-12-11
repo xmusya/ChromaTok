@@ -484,9 +484,9 @@ final class Text {
     // ----------------------------------------------- fixes without an apk
 
     static final String MADE_BY = pick(
-            "Сделал @narezany · GPL-3.0 с доп. условиями",
-            "Зробив @narezany · GPL-3.0 з дод. умовами",
-            "Made by @narezany · GPL-3.0 with additional terms");
+            "Сделал xmusya · GPL-3.0 с доп. условиями",
+            "Зробив xmusya · GPL-3.0 з дод. умовами",
+            "Made by xmusya · GPL-3.0 with additional terms");
 
     static final String TAGS = pick("Фильтр хештегов", "Фільтр хештегів", "Hashtag filter");
 
@@ -562,21 +562,21 @@ final class Text {
     // -------------------------------------------------------- the donation
 
     static final String DONATE_BANNER = pick(
-            "Значок за поддержку", "Значок за підтримку", "A badge for supporting");
+            "Значок за поддержку MargyT", "Значок за підтримку MargyT", "A badge for supporting MargyT");
 
     static final String DONATE_BANNER_TEXT = pick(
-            "От 250 ₽ или 300 ⭐: значок, рамка профиля только для поддержавших, градиент на ник и закрытый чат.",
-            "Від 250 ₽ або 300 ⭐: значок, рамка профілю лише для тих, хто підтримав, градієнт на нік і закритий чат.",
-            "From 250 ₽ or 300 ⭐: a badge, a profile frame only supporters have, a gradient name and the private chat.");
+            "Поддержка MargyT от 250 ₽ или 300 ⭐: значок, рамка профиля только для поддержавших, градиент на ник и закрытый чат.",
+            "Підтримка MargyT від 250 ₽ або 300 ⭐: значок, рамка профілю лише для тих, хто підтримав, градієнт на нік і закритий чат.",
+            "Supporting MargyT from 250 ₽ or 300 ⭐: a badge, a profile frame only supporters have, a gradient name and the private chat.");
 
     static final String DONATE_BANNER_BUTTON = pick(
-            "Поддержать", "Підтримати", "Support");
+            "Поддержать MargyT", "Підтримати MargyT", "Support MargyT");
 
     static final String DONATE_BANNER_WRITE = pick(
             "Сообщения каналу", "Повідомлення каналу", "Message the channel");
 
     static final String DONATE_STEP_PAY = pick(
-            "1. Переведите от 250 ₽ или 300 ⭐", "1. Переказати від 250 ₽ або 300 ⭐", "1. Send 250 ₽ or 300 ⭐ or more");
+            "1. Поддержите MargyT: от 250 ₽ или 300 ⭐", "1. Підтримайте MargyT: від 250 ₽ або 300 ⭐", "1. Support MargyT: send 250 ₽ or 300 ⭐ or more");
 
     static final String DONATE_STEP_ID = pick(
             "2. Скопируйте свой ID", "2. Скопіюйте свій ID", "2. Copy your ID");
@@ -648,6 +648,7 @@ final class Text {
     static final String SHAPE_CLOVER = pick("Клевер", "Конюшина", "Clover");
     static final String SHAPE_BURST = pick("Вспышка", "Спалах", "Burst");
     static final String SHAPE_SUN = pick("Солнце", "Сонце", "Sun");
+    static final String SHAPE_SUN12 = pick("12-стороннее солнце", "12-стороннє сонце", "12-sided sun");
     static final String SHAPE_PENTAGON = pick("Пятиугольник", "П'ятикутник", "Pentagon");
     static final String SHAPE_HEXAGON = pick("Шестиугольник", "Шестикутник", "Hexagon");
     static final String SHAPE_HEART = pick("Сердце", "Серце", "Heart");
@@ -702,7 +703,8 @@ final class Text {
     static final String[] TILCAYO_SKIN_NAMES = {pick("Обычный", "Звичайний", "Classic"), pick("Инопланетянин", "Іншопланетянин", "Alien"),
             pick("Золотой", "Золотий", "Gold"), pick("Королевский", "Королівський", "Royal"), pick("Флоулесс", "Флоулес", "Flawless"),
             pick("Тако", "Тако", "Taco"), pick("Арбуз", "Кавун", "Watermelon"), pick("Колбаса", "Ковбаса", "Sausage"),
-            pick("Санта", "Санта", "Santa"), pick("Рэпер", "Репер", "Rapper"), pick("Снежный", "Сніжний", "Snowy")};
+            pick("Санта", "Санта", "Santa"), pick("Рэпер", "Репер", "Rapper"), pick("Снежный", "Сніжний", "Snowy"),
+            pick("Муся", "Муся", "Musya"), pick("Кузя", "Кузя", "Kuzya")};
     static final String TILCAYO_SKIN_AUTHOR = pick("автор: %s", "автор: %s", "by %s");
     static final String TILCAYO_SKIN_LOCKED = pick("Золотой тилкайо только у тех, кто поддержал ChromaTok", "Золотий тілкайо лише в тих, хто підтримав ChromaTok",
             "The gold tilcayo is for those who supported ChromaTok");
@@ -716,7 +718,7 @@ final class Text {
     static final String FUN_SCREAMERS = pick("Скримеры", "Скримери", "Screamers");
     static final String SCREAMERS_NOTE = pick("Иногда на весь экран выскакивает орущий тилкайо.", "Іноді на весь екран вискакує тілкайо, що репетує.", "Now and then a screaming tilkayo fills the screen.");
     static final String SCREAMER_NOW = pick("Показать сейчас", "Показати зараз", "Show one now");
-    static final String FUN_CAT = pick("Жирный тилкайо", "Жирний тілкайо", "Fat tilcayo");
+    static final String FUN_CAT = pick("Смешная Муся", "Смішна Муся", "Silly Musya");
 
 
     static final String DEV_FLAGS = pick("Флаги TikTok", "Прапорці TikTok", "TikTok flags");
@@ -761,11 +763,11 @@ final class Text {
             "Нравится ChromaTok?", "Подобається ChromaTok?", "Enjoying ChromaTok?");
 
     static final String REMIND_TEXT = pick(
-            "Поддержи разработку: значок рядом с ником, рамка профиля только для поддержавших, "
+            "Поддержи MargyT, на которой построен ChromaTok: значок рядом с ником, рамка профиля только для поддержавших, "
                     + "градиент на ник и закрытый чат.",
-            "Підтримай розробку: значок поруч із ніком, рамка профілю лише для тих, хто підтримав, "
+            "Підтримай MargyT, на якій збудовано ChromaTok: значок поруч із ніком, рамка профілю лише для тих, хто підтримав, "
                     + "градієнт на нік і закритий чат.",
-            "Support the making of it: a badge beside your name, a profile frame only supporters "
+            "Support MargyT, which ChromaTok is built on: a badge beside your name, a profile frame only supporters "
                     + "have, a gradient on the name and the private chat.");
 
     static final String REMIND_MORE = pick("Подробнее", "Докладніше", "Tell me more");
@@ -810,9 +812,9 @@ final class Text {
     static final String CAT_FROM = pick("Принёс", "Приніс", "Brought by");
 
     static final String CAT_YOURS = pick(
-            "Хочешь своего кота здесь? Напиши @narezany в Telegram",
-            "Хочеш свого кота тут? Напиши @narezany в Telegram",
-            "Want your cat here? Write to @narezany on Telegram");
+            "Хочешь своего кота здесь? Напиши @ttydyn в Telegram",
+            "Хочеш свого кота тут? Напиши @ttydyn в Telegram",
+            "Want your cat here? Write to @ttydyn on Telegram");
 
     static final String CAT_WAIT = pick(
             "Коты ещё едут, попробуй ещё раз", "Коти ще їдуть, спробуй ще раз",
@@ -1208,9 +1210,9 @@ final class Text {
             "Автор ttcuz, частина функцій прийшла звідти",
             "Wrote ttcuz, where a share of the features came from");
 
-    static final String DONATE = pick("Поддержать", "Підтримати", "Support MargyT");
+    static final String DONATE = pick("Поддержать MargyT", "Підтримати MargyT", "Support MargyT");
 
-    static final String DONATE_NOTE = pick("Спасибо, что поддерживаешь мод.", "Дякуємо, що підтримуєш мод.", "Thank you for supporting the mod.");
+    static final String DONATE_NOTE = pick("Деньги идут на поддержку MargyT, на которой построен ChromaTok.", "Гроші йдуть на підтримку MargyT, на якій збудовано ChromaTok.", "The money supports MargyT, which ChromaTok is built on.");
 
     static final String CARD = pick("Карта", "Картка", "Card");
 
@@ -1423,6 +1425,8 @@ final class Text {
     static final String DATE_FILTER = pick("Фильтр по дате", "Фільтр за датою", "Filter by date");
     static final String DATE_FILTER_OFF = pick("Выключен", "Вимкнено", "Off");
     static final String DATE_FILTER_NOTE = pick("Видео старше выбранного не показываются. Свои видео и эфиры остаются.", "Відео, старші за вибране, не показуються. Свої відео й ефіри лишаються.", "Older videos are hidden. Your own videos and lives stay.");
+    static final String DATE_FILTER_PROFILES = pick("В профилях тоже применять", "Застосовувати в профілях теж", "Apply in profiles too");
+    static final String DATE_FILTER_PROFILES_NOTE = pick("Выключено — фильтр работает только в рекомендациях, и профили не остаются пустыми.", "Вимкнено — фільтр працює лише в рекомендаціях, і профілі не лишаються порожніми.", "Off: the filter works in recommendations only, and profiles are not left empty.");
     static String dateUnit(int unit, int n) {
         switch (unit) {
             case 0: return pick(word(n, "час", "часа", "часов"), word(n, "година", "години", "годин"), n == 1 ? "hour" : "hours");

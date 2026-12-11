@@ -205,8 +205,25 @@ public final class Cats {
         });
     }
 
-    /** The fat tilcayo himself, for the widget. Fetched if this phone has not met him. */
+    /**
+     * The cat in the settings: Musya, xmusya's own grey cat, baked into the
+     * apk as an asset. The old one was fetched from MargyT's server and sat in
+     * this phone's cache forever -- the asset goes first so a phone that
+     * already met the other cat still gets Musya.
+     */
     static byte[] fat(Context context) {
+        try {
+            java.io.InputStream in = context.getAssets().open("margyt/fat_tilcayo.jpg");
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            byte[] buffer = new byte[8192];
+            int read;
+            while ((read = in.read(buffer)) > 0) out.write(buffer, 0, read);
+            in.close();
+            byte[] raw = out.toByteArray();
+            if (raw.length > 0) return raw;
+        } catch (Throwable ignored) {
+            // no asset in this build: the fetched one below is the fallback
+        }
         return picture(context, "tilcayo.jpg");
     }
 

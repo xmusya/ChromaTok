@@ -94,14 +94,14 @@ public class SettingsActivity extends Activity {
     private static final String CHANNEL_WRITE = "https://t.me/margytiktok?direct";
     private static final String TTCUZ = "https://t.me/ttcuzmod";
     private static final String SKYTOK = "https://t.me/SkyTok_Mod";
-    private static final String GIT = "https://git.narez.xyz/narezany/ChromaTok";
-    /** The owner's Telegram, through the invite link. */
-    private static final String CHROMATOK_TG = "https://t.me/+6_THyeAVYKJlMDEx";
+    private static final String GIT = "https://github.com/xmusya/ChromaTok";
+    /** The owner's own Telegram (@ttydyn, 8393678607). ChromaTok has no channel of its own. */
+    private static final String CHROMATOK_TG = "https://t.me/ttydyn";
     private static final String CHROMATOK_GIT = "https://github.com/xmusya/ChromaTok";
     private static final String DOCS_PLUGINS =
-            "https://git.narez.xyz/narezany/ChromaTok/src/branch/main/docs/plugins.md";
+            "https://github.com/xmusya/ChromaTok/blob/main/docs/plugins.md";
     private static final String DOCS_STYLES =
-            "https://git.narez.xyz/narezany/ChromaTok/src/branch/main/docs/mtui.md";
+            "https://github.com/xmusya/ChromaTok/blob/main/docs/mtui.md";
     private static final String YOOMONEY = "https://yoomoney.ru/to/4100118196133693";
     private static final String BOOSTY = "https://boosty.to/ega_link";
     private static final String FUNPAY = "https://funpay.com/lots/offer?id=80127335";
@@ -290,6 +290,57 @@ public class SettingsActivity extends Activity {
 
     private static final int STATS_PAGE = 96;
     private static final int COINS_PAGE = 94;
+    /** Not a shelf either: the owner's own page, only ever opened for the owner. */
+    private static final int ADMIN_PAGE = 100;
+    private int adminFromGroup;
+    private String adminFromPage;
+
+    private void openAdmin() {
+        if (navigating || !AdminPanel.owner()) return;
+        navigating = true;
+        adminFromGroup = settingsGroup;
+        adminFromPage = settingsPage;
+        Motion.navigate(column, 1f, () -> { settingsGroup = ADMIN_PAGE; settingsPage = null; searchQuery = ""; navigate(); navigating = false; });
+    }
+
+    private void adminPage() {
+        column.addView(section(Local.of("Выдача и создание")));
+        LinearLayout actions = card();
+        actions.addView(actionRow("person_add", Local.of("Выдать по ID"),
+                Local.of("Значки, метки и доступы любого профиля"), () -> AdminPanel.giveById(this)));
+        actions.addView(line());
+        actions.addView(actionRow("add", Local.of("Создать бейдж"), null, () -> AdminPanel.createBadge(this)));
+        actions.addView(line());
+        actions.addView(actionRow("redeem", Local.of("Создать подарок"), null, () -> AdminPanel.createGift(this)));
+        actions.addView(line());
+        actions.addView(actionRow("redeem", Local.of("Тилкайо в магазине"),
+                Local.of("Цены, выдача и изъятие подарков"), () -> AdminPanel.tilcayoManager(this)));
+        column.addView(wrap(actions));
+
+        column.addView(section(Local.of("Коины, шрифты и градиенты по ID")));
+        LinearLayout byId = card();
+        byId.addView(actionRow("star", Local.of("Коины по ID"),
+                Local.of("Выдать или снять коины"), () -> AdminPanel.coinsById(this)));
+        byId.addView(line());
+        byId.addView(actionRow("format_color_fill", Local.of("Градиент по ID"),
+                Local.of("Цвета ника через запятую"), () -> AdminPanel.gradientById(this)));
+        byId.addView(line());
+        byId.addView(actionRow("text_fields", Local.of("Шрифт по ID"),
+                Local.of("Выдать или снять шрифт ника"), () -> AdminPanel.fontById(this)));
+        column.addView(wrap(byId));
+
+        column.addView(section(Local.of("Люди и устройства")));
+        LinearLayout people = card();
+        people.addView(actionRow("people", Local.of("Пользователи ChromaTok"),
+                Local.of("ID, подтверждённый ник и значки; тап — сразу к выдаче"), () -> AdminPanel.users(this)));
+        people.addView(line());
+        people.addView(actionRow("fingerprint", Text.ADMIN_DEVICES, null, () -> AdminPanel.devices(this)));
+        people.addView(line());
+        people.addView(actionRow("timeline", Local.of("Журнал админки"), null, () -> AdminPanel.journal(this)));
+        column.addView(wrap(people));
+
+        column.addView(wrap(quiet(Local.of("Страница видна только с бейджем owner/chromaowner, а сервер проверяет ещё раз: бейдж, токен счёта и подпись одобренного телефона. В профилях людей значки по-прежнему выдаются с самого профиля — там, где видна метка админки."))));
+    }
 
     void openCoins() {
         if (navigating) return;
@@ -793,8 +844,10 @@ public class SettingsActivity extends Activity {
         if (floatingSearch != null) { root.removeView(floatingSearch); floatingSearch = null; }
         if (Design.fluent()) root.setBackground(mica()); else root.setBackgroundColor(skin.page);
         if (liftWatch != null) { root.getViewTreeObserver().removeOnGlobalLayoutListener(liftWatch); liftWatch = null; }
-        homeHero = !legacyUi(); // ChromaTok: UI switch — the 2.4.1 home by default, hero/bento in the new one
-        if (homeHero && settingsGroup == 0 && !Version.LITE && Design.frosted() && searchQuery.length() == 0) {
+        // ChromaTok: UI switch — 2.4.1 navigation by default; in the new UI homeHero
+        // keeps its upstream meaning (home page only), or every page bounces home
+        homeHero = !legacyUi() && settingsGroup == 0 && !Version.LITE && !Design.frosted();
+        if (!legacyUi() && settingsGroup == 0 && !Version.LITE && Design.frosted() && searchQuery.length() == 0) {
             glassHome();
             showRestartBar();
             if (built == null) android.os.Looper.myQueue().addIdleHandler(() -> { prebuild(); return false; });
@@ -817,7 +870,7 @@ public class SettingsActivity extends Activity {
             return;
         }
         if (settingsGroup == COINS_PAGE) {
-            column.addView(title(Local.of("Марги-коины")));
+            column.addView(title(Local.of("Хрома-коины")));
             column.addView(new CoinsPage(this, skin));
             showRestartBar();
             return;
@@ -846,6 +899,15 @@ public class SettingsActivity extends Activity {
             showRestartBar();
             return;
         }
+        if (settingsGroup == ADMIN_PAGE) {
+            if (!AdminPanel.owner()) { settingsGroup = 0; settingsPage = null; }
+            else {
+                column.addView(title(Local.of("Админ")));
+                adminPage();
+                showRestartBar();
+                return;
+            }
+        }
         // a shelf with one page opens on it straight away
         if (settingsGroup != 0 && settingsPage == null && searchQuery.length() == 0) {
             java.util.List<Shelf> pages = shelvesOf(settingsGroup);
@@ -865,7 +927,6 @@ public class SettingsActivity extends Activity {
         final boolean searching = searchQuery.length() > 0;
         if (settingsGroup == 0 && !searching) {
             if (Badges.freeStillOpen() && !Mine.hasFree()) column.addView(freeBanner());
-            if (!donateClosed && (!supporter() || bannerAlways())) column.addView(donateBanner());
             column.addView(groupNavigation());
             column.addView(wrap(actionRow("info",Local.of("Обучение"),null,() -> Tutorial.show(this))));
             LinearLayout performance = card();
@@ -875,6 +936,12 @@ public class SettingsActivity extends Activity {
             if (row instanceof LinearLayout) info((LinearLayout) row, Local.of("Облегчает мод для слабых телефонов. Стекло и Fluent рисуются без живого размытия, градиент Вайс-Сити становится ровным цветом, выключаются вращение аватарок, размытие движения и анимации интерфейса, а Ambient и поиск рекламы по звуку по умолчанию выключены.\n\nНа телефонах, которые умеют только 32 бита, режим включён сам, но его можно выключить. Часть изменений применится после перезапуска."));
             column.addView(wrap(performance));
             column.addView(versions());
+            if (AdminPanel.owner()) {
+                LinearLayout admin = card();
+                admin.addView(actionRow("fingerprint", Local.of("Админ"),
+                        Local.of("Выдача, пользователи, устройства, журнал"), () -> openAdmin()));
+                column.addView(wrap(admin));
+            }
             showRestartBar();
             // the pages are built while this one is looked at, so the first one opened comes at once
             if (built == null) android.os.Looper.myQueue().addIdleHandler(() -> { prebuild(); return false; });
@@ -933,9 +1000,9 @@ public class SettingsActivity extends Activity {
         }
         if (settingsGroup == 8 && !Version.LITE) {
             LinearLayout goodies = card();
-            View row = toggleRow("redeem", Local.of("Подарки и марги-коины"), Goodies.on(), on -> { Goodies.set(on); rebuild(); });
+            View row = toggleRow("redeem", Local.of("Подарки и хрома-коины"), Goodies.on(), on -> { Goodies.set(on); rebuild(); });
             goodies.addView(row);
-            if (row instanceof LinearLayout) info((LinearLayout) row, Local.of("Вкладка подарков в профилях, магазин и маркет подарков, марги-коины за задания и обмен значков на коины."));
+            if (row instanceof LinearLayout) info((LinearLayout) row, Local.of("Вкладка подарков в профилях, магазин и маркет подарков, хрома-коины за задания и обмен значков на коины."));
             column.addView(wrap(goodies), contentStart);
         }
     }
@@ -1065,12 +1132,34 @@ public class SettingsActivity extends Activity {
                 badged.set(on);
             }));
             badges.addView(line());
+            // ChromaTok: which servers the badges (and everything server-backed) come from
+            badges.addView(actionRow("swap_vert", Local.of("Сервер бейджей"),
+                    Badges.serverModeName(), () -> {
+                        Badges.setServerMode((Badges.serverMode() + 1) % 3);
+                        Screen.say(Local.of(Badges.serverMode() == Badges.MARGYT ? "Серверы MargyT"
+                                : Badges.serverMode() == Badges.CHROMATOK ? "Серверы ChromaTok"
+                                : "Серверы: ChromaTok + MargyT"));
+                        renderPage();
+                    }));
+            badges.addView(actionRow("contrast", Local.of("Затемнение MargyT"),
+                    Math.round(Badges.dimLevel() * 100) + "%", () -> {
+                        float[] steps = {1f, 0.85f, 0.7f, 0.55f};
+                        float now = Badges.dimLevel();
+                        float next = steps[1];
+                        for (int i = 0; i < steps.length; i++) {
+                            if (Math.abs(steps[i] - now) < 0.02f) { next = steps[(i + 1) % steps.length]; break; }
+                        }
+                        Badges.setDim(next);
+                        renderPage();
+                    }));
             badges.addView(mineHead());
             if (mineOpen) badges.addView(appear(mineRows()));
             if (AdminPanel.owner()) {
-                // the owner's alone: which phones may use the admin inside TikTok
+                // the owner's alone lives on its own page now: issuing, the people,
+                // the phones and the journal are all behind this one row
                 badges.addView(line());
-                badges.addView(actionRow("fingerprint", Text.ADMIN_DEVICES, null, () -> AdminPanel.devices(this)));
+                badges.addView(actionRow("fingerprint", Local.of("Админ"),
+                        Local.of("Выдача, пользователи, устройства, журнал"), () -> openAdmin()));
             }
             column.addView(wrap(badges));
         }
@@ -1193,6 +1282,10 @@ public class SettingsActivity extends Activity {
             ages.set(FeedDates.HOURS[index]);
         }));
         dates.addView(caption(Text.DATE_FILTER_NOTE));
+        dates.addView(line());
+        dates.addView(liveToggleRow("account_circle", Text.DATE_FILTER_PROFILES, FeedDates.inProfiles(),
+                on -> FeedDates.setInProfiles(on)));
+        dates.addView(quiet(Text.DATE_FILTER_PROFILES_NOTE));
         column.addView(wrap(dates));
 
 
@@ -1462,7 +1555,7 @@ public class SettingsActivity extends Activity {
 
         column.addView(section(Text.LINKS));
         LinearLayout links = card();
-        links.addView(linkRow("telegram_plane", "Telegram", Local.of("переходник"), CHROMATOK_TG));
+        links.addView(linkRow("telegram_plane", "Telegram", "@ttydyn", CHROMATOK_TG));
         links.addView(line());
         links.addView(linkRow("forgejo_branch", "ChromaTok", "xmusya/ChromaTok", CHROMATOK_GIT));
         column.addView(wrap(links));
@@ -1869,8 +1962,21 @@ public class SettingsActivity extends Activity {
      * The first thing on the screen, and the only thing here that asks for
      * something. Short, because a long one is an advertisement.
      */
-    /** Closed with its cross: gone until the settings are opened again. */
-    private boolean donateClosed;
+    /**
+     * Closed with its cross: remembered for good. It used to live only in
+     * this screen's memory, so the banner came back at every opening and
+     * closing it felt like nothing. Support stays one tap away in the
+     * settings themselves; the home screen just stops asking.
+     */
+    private static final String DONATE_CLOSED = "donate_banner_closed";
+
+    private boolean donateClosed() {
+        try {
+            return getSharedPreferences(Margy.PREFS, MODE_PRIVATE).getBoolean(DONATE_CLOSED, false);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
 
     /** A supporter can still ask to see the offer, to show it to a friend or to give again. */
     static final String BANNER_ALWAYS = "donate_banner_always";
@@ -1950,7 +2056,10 @@ public class SettingsActivity extends Activity {
         close.setContentDescription(Text.CLOSE);
         Motion.press(close);
         close.setOnClickListener(v -> {
-            donateClosed = true;
+            try {
+                getSharedPreferences(Margy.PREFS, MODE_PRIVATE).edit().putBoolean(DONATE_CLOSED, true).apply();
+            } catch (Throwable ignored) {
+            }
             View banner = card;
             ViewGroup holder = banner.getParent() instanceof ViewGroup ? (ViewGroup) banner.getParent() : null;
             View gone = holder != null && holder != column && holder.getChildCount() == 1 ? holder : banner;
@@ -2151,7 +2260,7 @@ public class SettingsActivity extends Activity {
             cell.setOnClickListener(v -> {
                 if (!have) {
                     Screen.say(id.equals(NickFonts.questFont())
-                            ? Local.of("Выполни заданий марги-коинов:") + " " + NickFonts.questsGoal() + ", " + Local.of("ещё") + " " + Math.max(0, NickFonts.questsGoal() - NickFonts.quests())
+                            ? Local.of("Выполни заданий хрома-коинов:") + " " + NickFonts.questsGoal() + ", " + Local.of("ещё") + " " + Math.max(0, NickFonts.questsGoal() - NickFonts.quests())
                             : "poster".equals(id) ? Local.of("Есть у всех поддержавших")
                             : Local.of("Этот шрифт дают промокодом или в розыгрыше"));
                     return;
@@ -3059,7 +3168,7 @@ public class SettingsActivity extends Activity {
             view.setImageBitmap(Badges.note());
         }
         if (badge.colour != 0) {
-            view.setColorFilter(badge.colour, android.graphics.PorterDuff.Mode.SRC_IN);
+            view.setColorFilter(Badges.ink(badge, badge.colour), android.graphics.PorterDuff.Mode.SRC_IN);
         }
         return view;
     }
@@ -4968,6 +5077,14 @@ public class SettingsActivity extends Activity {
         Uri source = data.getData();
         if (source == null) return;
 
+        if (request == AdminPanel.PICK_ICON) {
+            AdminPanel.picked(this, source);
+            return;
+        }
+        if (request == AdminPanel.PICK_GIFT) {
+            AdminPanel.picked(this, source, true);
+            return;
+        }
         if (request == CREATE_BACKUP) {
             Screen.progress(Text.BACKUP_WRITING, 0);
             Net.away("backup", () -> {
@@ -5094,7 +5211,7 @@ public class SettingsActivity extends Activity {
      */
     private View space() {
         java.util.List<ThanksSpace.Person> people = new java.util.ArrayList<>();
-        people.add(new ThanksSpace.Person("xmusya", Text.THANKS_OWNER, ThanksSpace.EGG_TILCAYO, this::ownerLinks));
+        people.add(new ThanksSpace.Person("xmusya", Text.THANKS_OWNER, ThanksSpace.EGG_TILCAYO, () -> open(CHROMATOK_TG)));
         people.add(new ThanksSpace.Person("@narezany", Local.of("Создатель MargyT"), ThanksSpace.EGG_CONSTELLATION, this::ownerLinks));
         people.add(new ThanksSpace.Person("Opencode", Text.THANKS_CLAUDE, ThanksSpace.EGG_CONSTELLATION, null));
         people.add(new ThanksSpace.Person("someone's mf", Text.THANKS_TTCUZ, ThanksSpace.EGG_SCATTER, () -> open(TTCUZ)));
@@ -6316,8 +6433,7 @@ public class SettingsActivity extends Activity {
         View letter = Party.letter(this, null);
         if (letter != null) column.addView(letter);
         if (Badges.freeStillOpen() && !Mine.hasFree()) column.addView(freeBanner());
-        boolean asking = !donateClosed && (!supporter() || bannerAlways());
-        if (asking && Design.frosted()) column.addView(donateBanner());
+        boolean asking = !donateClosed() && (!supporter() || bannerAlways());
         column.addView(quickChips(asking && !Design.frosted()));
         dock = buildDock();
         FrameLayout.LayoutParams dockAt = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(52), Gravity.TOP | Gravity.CENTER_HORIZONTAL);
@@ -6326,6 +6442,12 @@ public class SettingsActivity extends Activity {
         column.post(() -> updateDock(false));
         column.addView(bento());
         column.addView(updateCard());
+        if (AdminPanel.owner()) {
+            LinearLayout admin = card();
+            admin.addView(actionRow("fingerprint", Local.of("Админ"),
+                    Local.of("Выдача, пользователи, устройства, журнал"), () -> openAdmin()));
+            column.addView(wrap(admin));
+        }
         if (homeEnter) { homeEnter = false; rise(); }
     }
 
@@ -7962,7 +8084,6 @@ public class SettingsActivity extends Activity {
         View letter = Party.letter(this, null);
         if (letter != null) column.addView(letter);
         if (Badges.freeStillOpen() && !Mine.hasFree()) column.addView(freeBanner());
-        if (!donateClosed && (!supporter() || bannerAlways())) column.addView(donateBanner());
         column.addView(gapView());
 
         if (!ios) column.addView(header(Local.of("Быстрые параметры")));
@@ -8875,6 +8996,10 @@ public class SettingsActivity extends Activity {
         else if (settingsGroup == COUNTRY_PAGE) {
             // back to where the country was chosen from
             navigating=true;Motion.navigate(column,-1f,()->{settingsGroup=countryFromGroup;settingsPage=countryFromPage;rebuildAt(0);navigating=false;});
+        }
+        else if (settingsGroup == ADMIN_PAGE) {
+            // back to where the admin page was opened from (the badges card, the home card)
+            navigating=true;Motion.navigate(column,-1f,()->{settingsGroup=adminFromGroup;settingsPage=adminFromPage;rebuildAt(0);navigating=false;});
         }
         else if (settingsGroup != 0) {
             // the flags are reached from the tools, so that is where back leads

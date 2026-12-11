@@ -222,6 +222,101 @@ final class Panel {
         return row(icon, title, detail, trailing, false, false, then);
     }
 
+    /**
+     * A person the way TikTok lists people: a round avatar where the icon
+     * goes, the name in bold, and the @name with the id under it. The avatar
+     * may be null -- then the plain glyph stands in, as it does for a row.
+     */
+    Panel person(String title, String detail, android.graphics.Bitmap avatar, Click then) {
+        LinearLayout row = new LinearLayout(context);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(16), dp(10), dp(16), dp(10));
+        row.setMinimumHeight(dp(64));
+        row.setClickable(true);
+        row.setFocusable(true);
+        row.setContentDescription(detail == null ? title : title + ", " + detail);
+        if (avatar != null) {
+            android.widget.ImageView face = new android.widget.ImageView(context);
+            face.setImageBitmap(circle(avatar));
+            face.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+            LinearLayout.LayoutParams where = new LinearLayout.LayoutParams(dp(42), dp(42));
+            where.rightMargin = dp(14);
+            row.addView(face, where);
+        } else {
+            int accent = m3 ? Design.m3Primary(skin) : Accent.colour();
+            Expressive.Badge badge = new Expressive.Badge(context, shapeFor("people"),
+                    SettingsGlyph.make("people", accent), 42,
+                    m3 ? Design.m3TonalContainer(skin) : ((accent & 0xFFFFFF) | 0x26000000),
+                    m3 ? Design.m3TonalContainer(skin) : ((accent & 0xFFFFFF) | 0x26000000),
+                    accent, accent);
+            LinearLayout.LayoutParams where = new LinearLayout.LayoutParams(dp(42), dp(42));
+            where.rightMargin = dp(14);
+            row.addView(badge, where);
+        }
+        LinearLayout words = new LinearLayout(context);
+        words.setOrientation(LinearLayout.VERTICAL);
+        words.setGravity(Gravity.CENTER_VERTICAL);
+        TextView name = new TextView(context);
+        name.setText(title);
+        name.setTextColor(m3 ? Design.m3OnSurface(skin) : skin.text);
+        name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        if (m3) M3Type.line(name, 16, 0.5f);
+        name.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
+        name.setSingleLine(true);
+        name.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        words.addView(name, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        if (detail != null && detail.length() > 0) {
+            TextView small = new TextView(context);
+            small.setText(detail);
+            small.setTextColor(m3 ? Design.m3OnSurfaceVariant(skin) : skin.text);
+            small.setAlpha(m3 ? 1f : 0.62f);
+            small.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+            if (m3) M3Type.line(small, 14, 0.2f);
+            small.setSingleLine(true);
+            small.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            words.addView(small, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
+        row.addView(words, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        android.widget.ImageView end = new android.widget.ImageView(context);
+        int endColor = m3 ? ((Design.m3OnSurfaceVariant(skin) & 0xFFFFFF) | 0xBB000000) : ((skin.text & 0xFFFFFF) | 0xAA000000);
+        end.setImageDrawable(SettingsGlyph.make("chevron_right", endColor));
+        LinearLayout.LayoutParams endWhere = new LinearLayout.LayoutParams(dp(22), dp(22));
+        endWhere.leftMargin = dp(8);
+        row.addView(end, endWhere);
+        row.setOnClickListener(v -> {
+            close();
+            if (then != null) {
+                try { then.on(); } catch (Throwable error) { Diary.note("panel: " + error); }
+            }
+        });
+        Motion.touch(row);
+        segments().addView(row, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        return this;
+    }
+
+    /** The picture with its corners taken off, the way avatars are drawn. */
+    private static android.graphics.Bitmap circle(android.graphics.Bitmap source) {
+        try {
+            int side = Math.min(source.getWidth(), source.getHeight());
+            if (side <= 0) return source;
+            android.graphics.Bitmap out = android.graphics.Bitmap.createBitmap(
+                    side, side, android.graphics.Bitmap.Config.ARGB_8888);
+            android.graphics.Canvas canvas = new android.graphics.Canvas(out);
+            android.graphics.Path round = new android.graphics.Path();
+            round.addCircle(side / 2f, side / 2f, side / 2f, android.graphics.Path.Direction.CW);
+            canvas.clipPath(round);
+            canvas.drawBitmap(source, (source.getWidth() - side) / 2f,
+                    (source.getHeight() - side) / 2f, null);
+            return out;
+        } catch (Throwable ignored) {
+            return source;
+        }
+    }
+
     /** The one row that matters most: filled with the accent, standing on its own above the group. */
     Panel hero(String icon, String title, String detail, String trailing, Click then) {
         group = null;
@@ -247,6 +342,22 @@ final class Panel {
     }
 
     Panel option(String title, boolean chosen, boolean stay, Click then) {
+        return option(title, chosen, stay, null, then);
+    }
+
+    /**
+     * The same row, with a picture of the thing on the right -- a badge in the
+     * list an admin picks from, so the icons are what is chosen rather than
+     * only the names. The picture may be null, and then it is just the row.
+     */
+    Panel option(String title, boolean chosen, boolean stay,
+                 android.graphics.Bitmap picture, Click then) {
+        return option(title, chosen, stay, picture, 0, then);
+    }
+
+    /** The same, with the picture painted over in `colour` the way badges are painted everywhere. */
+    Panel option(String title, boolean chosen, boolean stay,
+                 android.graphics.Bitmap picture, int colour, Click then) {
         LinearLayout row = new LinearLayout(context);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -285,6 +396,15 @@ final class Panel {
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             chipWhere.leftMargin = dp(8);
             row.addView(NewChip.make(context), chipWhere);
+        }
+        if (picture != null) {
+            android.widget.ImageView image = new android.widget.ImageView(context);
+            image.setImageBitmap(picture);
+            if (colour != 0) image.setColorFilter(colour, android.graphics.PorterDuff.Mode.SRC_IN);
+            image.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+            LinearLayout.LayoutParams pictureWhere = new LinearLayout.LayoutParams(dp(26), dp(26));
+            pictureWhere.leftMargin = dp(8);
+            row.addView(image, pictureWhere);
         }
         row.setClickable(true);
         row.setFocusable(true);

@@ -77,8 +77,77 @@ def crown():
     return small(canvas)
 
 
+def cut_black(path):
+    """A cat photographed on black, cut out: the black that reaches in from the
+    edges of the picture goes (dark fur of its own, ringed by lighter fur,
+    stays), trimmed to what is left and brought to the 300px the other
+    sent-in skins are."""
+    image = Image.open(path).convert("RGB")
+    a = np.asarray(image).astype(np.int16)
+    dark = a.max(axis=2) < 65
+    bg = np.zeros(dark.shape, dtype=bool)
+    bg[0, :] = bg[-1, :] = bg[:, 0] = bg[:, -1] = True
+    bg &= dark
+    while True:
+        grown = bg.copy()
+        grown[1:, :] |= bg[:-1, :]
+        grown[:-1, :] |= bg[1:, :]
+        grown[:, 1:] |= bg[:, :-1]
+        grown[:, :-1] |= bg[:, 1:]
+        grown &= dark
+        if (grown == bg).all():
+            break
+        bg = grown
+    fg = ~bg
+    for _ in range(2):                      # shed the black halo the jpeg left on the edge
+        kept = fg.copy()
+        kept[1:, :] &= fg[:-1, :]
+        kept[:-1, :] &= fg[1:, :]
+        kept[:, 1:] &= fg[:, :-1]
+        kept[:, :-1] &= fg[:, 1:]
+        fg = kept
+    alpha = Image.fromarray((fg * 255).astype(np.uint8), "L").filter(ImageFilter.GaussianBlur(1.2))
+    ys, xs = np.nonzero(fg)
+    box = (max(int(xs.min()) - 4, 0), max(int(ys.min()) - 4, 0),
+           min(int(xs.max()) + 5, image.width), min(int(ys.max()) + 5, image.height))
+    out = image.crop(box).convert("RGBA")
+    out.putalpha(alpha.crop(box))
+    width = max(1, round(out.width * 300 / out.height))
+    return out.resize((width, 300), Image.LANCZOS)
+
+
+def trim_to_300(image):
+    """The transparent border off, then the 300px height the other skins are."""
+    alpha = np.asarray(image)[:, :, 3]
+    ys, xs = np.nonzero(alpha > 10)
+    box = (max(int(xs.min()) - 4, 0), max(int(ys.min()) - 4, 0),
+           min(int(xs.max()) + 5, image.width), min(int(ys.max()) + 5, image.height))
+    out = image.crop(box)
+    width = max(1, round(out.width * 300 / out.height))
+    return out.resize((width, 300), Image.LANCZOS)
+
+
+def sent_in():
+    """musya and kuzya, xmusya's own cats on black (new-icons/ at the repository root).
+
+    Kuzya arrives already cut out by Sander (TILKAYO-kuzya.png): his cut is
+    the one that ships, trimmed the same way. Musya is still cut here."""
+    root = os.path.normpath(os.path.join(HERE, "..", "..", "new-icons"))
+    path = os.path.join(HERE, "tilcayo_run_musya.png")
+    cut_black(os.path.join(root, "TILKAYO-musya.jpg")).save(path, optimize=True)
+    print(path, os.path.getsize(path))
+    ready = os.path.join(root, "TILKAYO-kuzya.png")
+    path = os.path.join(HERE, "tilcayo_run_kuzya.png")
+    if os.path.isfile(ready):
+        trim_to_300(Image.open(ready).convert("RGBA")).save(path, optimize=True)
+    else:
+        cut_black(os.path.join(root, "TILKAYO-kuzya.jpg")).save(path, optimize=True)
+    print(path, os.path.getsize(path))
+
+
 if __name__ == "__main__":
     for name, make in (("alien", alien), ("gold", gold), ("crown", crown)):
         path = os.path.join(HERE, "tilcayo_run_%s.png" % name)
         make().save(path, optimize=True)
         print(path, os.path.getsize(path))
+    sent_in()

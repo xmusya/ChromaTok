@@ -665,9 +665,11 @@ class Build:
             entries.append(("assets/margyt/" + eye, os.path.join(asset_root, eye)))
         # the fat tilcayo cut out of its background, for the running cats (TilcayoRun)
         entries.append(("assets/margyt/tilcayo_run.png", os.path.join(asset_root, "tilcayo_run.png")))
+        # Musya in the settings, instead of the cat fetched from MargyT's server (Cats.fat)
+        entries.append(("assets/margyt/fat_tilcayo.jpg", os.path.join(asset_root, "fat_tilcayo.jpg")))
         # its skins: alien, gold for supporters and crowned (assets/make_tilcayo_skins.py), and the
         # ones people sent in, cut out of their photos
-        for skin in ("alien", "gold", "crown", "anime", "taco", "watermelon", "sausage", "santa", "rapper", "snow"):
+        for skin in ("alien", "gold", "crown", "anime", "taco", "watermelon", "sausage", "santa", "rapper", "snow", "musya", "kuzya"):
             entries.append(("assets/margyt/tilcayo_run_%s.png" % skin, os.path.join(asset_root, "tilcayo_run_%s.png" % skin)))
         # the default font (Nunito, rounded, with Cyrillic) and the chalk hand of the thanks page (Caveat),
         # both from Google Fonts under the OFL, which travels with them

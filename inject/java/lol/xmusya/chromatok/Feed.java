@@ -112,6 +112,33 @@ public final class Feed {
         }
     }
 
+    /**
+     * Every post on the page from one author: a profile, not a recommendation.
+     *
+     * The items hook cannot see which screen asked for the page, but a
+     * recommendations page is many authors and a profile page is one, and the
+     * one case that matters -- a profile with a single, old video -- is read
+     * right by this too.
+     */
+    private static boolean singleAuthor(List items) {
+        try {
+            String author = null;
+            int seen = 0;
+            for (Object item : items) {
+                Object post = item instanceof Aweme ? item : NativeRead.get(item, "getAweme");
+                if (!(post instanceof Aweme)) continue;
+                String uid = ((Aweme) post).getAuthorUid();
+                if (uid == null || uid.length() == 0) continue;
+                if (author == null) author = uid;
+                else if (!author.equals(uid)) return false;
+                seen++;
+            }
+            return seen > 0;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
     /** Whether this post is one the person asked not to see. */
     private static boolean unwanted(Object item, boolean ads, boolean live, boolean photos) {
         if (!(item instanceof Aweme)) return false;
@@ -215,6 +242,9 @@ public final class Feed {
         // a hashtag somebody blocked is a reason to look at the page too
         boolean others=!Tags.all().isEmpty();
         boolean dated=FeedDates.active();
+        // a profile page keeps all its videos unless the person said otherwise:
+        // dating a quiet profile away leaves it with nothing to show
+        if (dated && !FeedDates.inProfiles() && singleAuthor(items)) dated=false;
         if (!ads && !live && !photos && !stories && !suggestions && !authors && !others && !dated) {
             return Plugins.feed(items);
         }

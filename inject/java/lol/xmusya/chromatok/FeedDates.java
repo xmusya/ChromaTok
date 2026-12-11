@@ -10,6 +10,11 @@ import android.content.SharedPreferences;
  * tried and dropped: the feed is made of recent posts, and asking it for only
  * last year's left TikTok with not one video to show. A person's own posts,
  * live rooms and adverts are never left out.
+ *
+ * Profiles are left alone unless asked: the same hook serves every list, and
+ * filtering a quiet profile by date empties it -- a person who posts twice a
+ * year would show no videos at all. `Feed` tells a profile page from the
+ * recommendations by the posts all having one author.
  */
 final class FeedDates {
 
@@ -19,7 +24,9 @@ final class FeedDates {
     static final int[] HOURS = {0, 6, 12, 24, 48, 72, 120, 168};
 
     private static final String KEY = "date_filter_hours";
+    private static final String KEY_PROFILES = "date_filter_profiles";
     private static volatile int hours = -1;
+    private static volatile Boolean profiles;
 
     static int hours() {
         int known = hours;
@@ -42,6 +49,22 @@ final class FeedDates {
     }
 
     static boolean active() { return hours() > 0; }
+
+    /** Whether the filter also cuts videos on profile pages. Off by default. */
+    static boolean inProfiles() {
+        Boolean known = profiles;
+        if (known != null) return known;
+        SharedPreferences p = prefs();
+        known = p != null && p.getBoolean(KEY_PROFILES, false);
+        profiles = known;
+        return known;
+    }
+
+    static void setInProfiles(boolean value) {
+        profiles = value;
+        SharedPreferences p = prefs();
+        if (p != null) p.edit().putBoolean(KEY_PROFILES, value).apply();
+    }
 
     /** Whether a post made at `created` (seconds) is older than allowed. */
     static boolean leavesOut(long created) {
