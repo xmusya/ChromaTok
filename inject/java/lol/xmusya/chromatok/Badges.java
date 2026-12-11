@@ -102,16 +102,65 @@ public final class Badges {
             if (context != null) {
                 android.content.SharedPreferences prefs = context.getSharedPreferences(Margy.PREFS, Context.MODE_PRIVATE);
                 if (prefs.contains(KEY_MODE)) {
-                    mode = prefs.getInt(KEY_MODE, BOTH);
+                    mode = readModeValue(prefs, KEY_MODE, BOTH);
                 } else if (prefs.contains("badge_server_mode")) {
-                    mode = prefs.getInt("badge_server_mode", BOTH);
+                    mode = readModeValue(prefs, "badge_server_mode", BOTH);
                     prefs.edit().putInt(KEY_MODE, mode).remove("badge_server_mode").apply();
+                } else if (prefs.contains("server_margy")) {
+                    mode = readLegacyServerMargy(prefs);
+                    prefs.edit().putInt(KEY_MODE, mode).remove("server_margy").apply();
                 }
             }
         } catch (Throwable ignored) {}
         if (mode < BOTH || mode > MARGYT) mode = BOTH;
         cachedMode = mode;
         return mode;
+    }
+
+    private static int readModeValue(android.content.SharedPreferences prefs, String key, int fallback) {
+        try {
+            String raw = prefs.getString(key, null);
+            if (raw != null) return parseMode(raw, fallback);
+        } catch (ClassCastException ignored) {
+        }
+        try {
+            return prefs.getInt(key, fallback);
+        } catch (Throwable ignored) {
+            return fallback;
+        }
+    }
+
+    private static int parseMode(String raw, int fallback) {
+        if (raw == null) return fallback;
+        String v = raw.trim().toLowerCase(java.util.Locale.ROOT);
+        if ("chromatok".equals(v) || "chroma".equals(v) || "1".equals(v)) return CHROMATOK;
+        if ("margyt".equals(v) || "margy".equals(v) || "2".equals(v)) return MARGYT;
+        if ("both".equals(v) || "0".equals(v)) return BOTH;
+        return fallback;
+    }
+
+    private static int readLegacyServerMargy(android.content.SharedPreferences prefs) {
+        try {
+            return prefs.getBoolean("server_margy", true) ? BOTH : CHROMATOK;
+        } catch (ClassCastException ignored) {
+        }
+        try {
+            String raw = prefs.getString("server_margy", null);
+            if (raw != null) {
+                String v = raw.trim().toLowerCase(java.util.Locale.ROOT);
+                if ("false".equals(v) || "0".equals(v) || "no".equals(v) || "off".equals(v) || "chromatok".equals(v)) {
+                    return CHROMATOK;
+                }
+                if ("margyt".equals(v) || "margy".equals(v)) return MARGYT;
+                return BOTH;
+            }
+        } catch (ClassCastException ignored) {
+        }
+        try {
+            return prefs.getInt("server_margy", 1) == 0 ? CHROMATOK : BOTH;
+        } catch (Throwable ignored) {
+            return BOTH;
+        }
     }
 
     public static void setServerMode(int mode) {
