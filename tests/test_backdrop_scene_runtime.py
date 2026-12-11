@@ -39,7 +39,7 @@ public int getPaddingLeft(){return 0;}public int getPaddingTop(){return 0;}publi
 public int getChildCount(){return children.size();}public View getChildAt(int i){return children.get(i);}
 public int getScrollX(){return 0;}public int getScrollY(){return 0;}}
 ''',
-            'cat/narezany/margyt/Test.java': '''package cat.narezany.margyt;
+            'lol/xmusya/chromatok/Test.java': '''package lol.xmusya.chromatok;
 import android.view.*;import android.graphics.*;
 public class Test{public static void main(String[] args){
  ViewGroup root=new ViewGroup("root"),owned=new ViewGroup("glass");owned.children.add(new View("own-text"));
@@ -54,7 +54,7 @@ public class Test{public static void main(String[] args){
 }}
 ''',
         }
-        sources['cat/narezany/margyt/BackdropScene.java'] = (ROOT / 'inject/java/cat/narezany/margyt/BackdropScene.java').read_text()
+        sources['lol/xmusya/chromatok/BackdropScene.java'] = (ROOT / 'inject/java/lol/xmusya/chromatok/BackdropScene.java').read_text()
         with tempfile.TemporaryDirectory() as directory:
             work = pathlib.Path(directory)
             for name, source in sources.items():
@@ -63,5 +63,5 @@ public class Test{public static void main(String[] args){
                 path.write_text(source)
             result = subprocess.run(['javac', '-d', str(work)] + [str(p) for p in work.rglob('*.java')], capture_output=True, text=True)
             self.assertEqual(0, result.returncode, result.stderr)
-            result = subprocess.run(['java', '-cp', str(work), 'cat.narezany.margyt.Test'], capture_output=True, text=True)
+            result = subprocess.run(['java', '-cp', str(work), 'lol.xmusya.chromatok.Test'], capture_output=True, text=True)
             self.assertEqual(0, result.returncode, result.stderr)

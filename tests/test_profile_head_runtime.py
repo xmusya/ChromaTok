@@ -76,7 +76,7 @@ public class TextView extends android.view.View {
  public float getTextSize(){return size;}public void setTextSize(int unit,float s){size=s;}
  public int getMaxLines(){return maxLines;}public void setMaxLines(int n){maxLines=n;}
 }""",
-    "cat/narezany/margyt/Check.java": """package cat.narezany.margyt;
+    "lol/xmusya/chromatok/Check.java": """package lol.xmusya.chromatok;
 import android.view.*;import android.widget.*;import android.content.Context;
 public class Check {
  static Context context=new Context();static int seq=1;
@@ -122,7 +122,7 @@ class ProfileHeadTest(unittest.TestCase):
     @unittest.skipUnless(shutil.which("javac") and shutil.which("java"), "JDK required")
     def test_native_components_and_restoration(self):
         sources = dict(STUBS)
-        sources["cat/narezany/margyt/ProfileHead.java"] = (ROOT / "inject/java/cat/narezany/margyt/ProfileHead.java").read_text()
+        sources["lol/xmusya/chromatok/ProfileHead.java"] = (ROOT / "inject/java/lol/xmusya/chromatok/ProfileHead.java").read_text()
         with tempfile.TemporaryDirectory() as folder:
             files = []
             for name, content in sources.items():
@@ -132,5 +132,5 @@ class ProfileHeadTest(unittest.TestCase):
                 files.append(str(path))
             result = subprocess.run(["javac", "-d", folder, *files], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
-            result = subprocess.run(["java", "-cp", folder, "cat.narezany.margyt.Check"], capture_output=True, text=True)
+            result = subprocess.run(["java", "-cp", folder, "lol.xmusya.chromatok.Check"], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)

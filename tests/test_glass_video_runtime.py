@@ -11,7 +11,7 @@ class GlassVideoTest(unittest.TestCase):
     @unittest.skipUnless(shutil.which('javac') and shutil.which('java'),'JDK required')
     def test_current_cell_events_and_idle(self):
         sources={
-            'cat/narezany/margyt/PlayerTools.java':'package cat.narezany.margyt;class PlayerTools{static void heard(Object owner,String id){}}',
+            'lol/xmusya/chromatok/PlayerTools.java':'package lol.xmusya.chromatok;class PlayerTools{static void heard(Object owner,String id){}}',
             'android/os/Looper.java': 'package android.os;public class Looper{static final Looper MAIN=new Looper();public static Looper getMainLooper(){return MAIN;}public static Looper myLooper(){return MAIN;}}',
             'android/os/Handler.java': 'package android.os;public class Handler{public static int posts;public Handler(Looper l){}public void post(Runnable r){posts++;r.run();}}',
             'android/os/SystemClock.java': 'package android.os;public class SystemClock{public static long now=1000;public static long uptimeMillis(){return now;}}',
@@ -23,19 +23,19 @@ class GlassVideoTest(unittest.TestCase):
             'android/graphics/SurfaceTexture.java': 'package android.graphics;public class SurfaceTexture{public long stamp;public long getTimestamp(){return stamp;}}',
             'android/view/TextureView.java': 'package android.view;public class TextureView extends View{public android.graphics.SurfaceTexture texture=new android.graphics.SurfaceTexture();public android.graphics.SurfaceTexture getSurfaceTexture(){return texture;}}',
             'android/view/SurfaceView.java': 'package android.view;public class SurfaceView extends View{public Holder getHolder(){return new Holder();}public static class Holder{public Surface getSurface(){return new Surface();}}}',
-            'cat/narezany/margyt/Design.java': 'package cat.narezany.margyt;class Design{static boolean enabled=true;static boolean frosted(){return enabled;}}',
-            'cat/narezany/margyt/GlassBackdrop.java': 'package cat.narezany.margyt;class GlassBackdrop{static int events,selections,frames;static void textureUpdated(android.graphics.SurfaceTexture t){}static void frameAvailable(){frames++;}static void videoChanged(boolean selected){events++;if(selected)selections++;}}',
-            'cat/narezany/margyt/Test.java': HARNESS,
+            'lol/xmusya/chromatok/Design.java': 'package lol.xmusya.chromatok;class Design{static boolean enabled=true;static boolean frosted(){return enabled;}}',
+            'lol/xmusya/chromatok/GlassBackdrop.java': 'package lol.xmusya.chromatok;class GlassBackdrop{static int events,selections,frames;static void textureUpdated(android.graphics.SurfaceTexture t){}static void frameAvailable(){frames++;}static void videoChanged(boolean selected){events++;if(selected)selections++;}}',
+            'lol/xmusya/chromatok/Test.java': HARNESS,
         }
         for name in ['GlassVideo','NativeRead']:
-            sources['cat/narezany/margyt/'+name+'.java']=(ROOT/'inject/java/cat/narezany/margyt'/(name+'.java')).read_text()
+            sources['lol/xmusya/chromatok/'+name+'.java']=(ROOT/'inject/java/lol/xmusya/chromatok'/(name+'.java')).read_text()
         with tempfile.TemporaryDirectory() as directory:
             work=pathlib.Path(directory)
             for name,source in sources.items():
                 path=work/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_text(source)
             result=subprocess.run(['javac','-d',str(work)]+[str(p) for p in work.rglob('*.java')],capture_output=True,text=True)
             self.assertEqual(0,result.returncode,result.stderr)
-            result=subprocess.run(['java','-cp',str(work),'cat.narezany.margyt.Test'],capture_output=True,text=True)
+            result=subprocess.run(['java','-cp',str(work),'lol.xmusya.chromatok.Test'],capture_output=True,text=True)
             self.assertEqual(0,result.returncode,result.stderr)
 
     def test_playback_hooks_scoped_idempotent_and_wide_registers(self):
@@ -61,7 +61,7 @@ class GlassVideoTest(unittest.TestCase):
             after=path.read_text()
             for signature,target,last in signatures:
                 body=after.split('.method '+signature)[1].split('.end method')[0]
-                self.assertIn('invoke-static/range {p0 .. '+last+'}, Lcat/narezany/margyt/GlassVideo;->'+target,body)
+                self.assertIn('invoke-static/range {p0 .. '+last+'}, Llol/xmusya/chromatok/GlassVideo;->'+target,body)
             self.assertEqual(before,other.read_text())
             self.assertEqual({},dexpatch.rewrite_anchored(str(work)))
 
@@ -75,16 +75,16 @@ class GlassVideoTest(unittest.TestCase):
             after=path.read_text()
             self.assertIn('Lexample/Observer;->updated',after)
             self.assertLess(after.index('GlassVideo;->frameUpdated'),after.index('const/4 p1'), 'observe SurfaceTexture before native code reuses its parameter register')
-            self.assertIn('invoke-static/range {p1 .. p1}, Lcat/narezany/margyt/GlassVideo;->frameUpdated',after)
+            self.assertIn('invoke-static/range {p1 .. p1}, Llol/xmusya/chromatok/GlassVideo;->frameUpdated',after)
             self.assertNotIn('GlassVideo',unrelated.read_text())
             self.assertEqual({},dexpatch.rewrite_anchored(str(work)))
 
     def test_comments_leave_native_text_theme_as_the_only_colour_owner(self):
-        source=(ROOT/'inject/java/cat/narezany/margyt/CommentStyle.java').read_text()
+        source=(ROOT/'inject/java/lol/xmusya/chromatok/CommentStyle.java').read_text()
         self.assertNotIn('setTextColor(',source)
         self.assertNotIn('setHintTextColor(',source)
 
-HARNESS=r'''package cat.narezany.margyt;
+HARNESS=r'''package lol.xmusya.chromatok;
 import android.view.*;import android.os.*;
 public class Test{
  static void check(boolean value,String reason){if(!value)throw new AssertionError(reason);}

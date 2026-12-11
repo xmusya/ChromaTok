@@ -64,14 +64,14 @@ class FramesPreviewRuntimeTest(unittest.TestCase):
   }
  }
 }''',
-            'cat/narezany/margyt/AvatarShape.java': '''package cat.narezany.margyt;class AvatarShape{
+            'lol/xmusya/chromatok/AvatarShape.java': '''package lol.xmusya.chromatok;class AvatarShape{
  static String shape="circle";static boolean spin;static int redraws;
  static String chosen(){return shape;}static boolean turning(){return spin;}static float angle(){return 37;}
  static android.graphics.Path chosenUnit(){android.graphics.Path p=new android.graphics.Path();p.shape=shape;return p;}
  static void again(Object who){redraws++;}
 }''',
-            'cat/narezany/margyt/Badges.java': 'package cat.narezany.margyt;class Badges{static android.graphics.Bitmap note(){return new android.graphics.Bitmap("note",64,64);}}',
-            'cat/narezany/margyt/Frames.java': '''package cat.narezany.margyt;
+            'lol/xmusya/chromatok/Badges.java': 'package lol.xmusya.chromatok;class Badges{static android.graphics.Bitmap note(){return new android.graphics.Bitmap("note",64,64);}}',
+            'lol/xmusya/chromatok/Frames.java': '''package lol.xmusya.chromatok;
 import android.content.Context;import android.view.View;import android.graphics.*;import java.util.Map;
 public class Frames{
  static Bitmap own=new Bitmap("face",400,200);
@@ -79,7 +79,7 @@ public class Frames{
  static Bitmap picture(Context c,String name){return new Bitmap(name,512,512);}
  static float[] covers(Frame frame,Bitmap art){return new float[]{0,0,1,1};}
 ''' + frame + preview + '}',
-            'cat/narezany/margyt/Check.java': '''package cat.narezany.margyt;
+            'lol/xmusya/chromatok/Check.java': '''package lol.xmusya.chromatok;
 import android.graphics.*;import java.util.*;
 public class Check{
  static void ck(boolean v,String s){if(!v)throw new AssertionError(s);}
@@ -115,5 +115,5 @@ public class Check{
                 paths.append(str(path))
             built = subprocess.run(['javac', '-d', folder, *paths], capture_output=True, text=True)
             self.assertEqual(0, built.returncode, built.stderr)
-            ran = subprocess.run(['java', '-cp', folder, 'cat.narezany.margyt.Check'], capture_output=True, text=True)
+            ran = subprocess.run(['java', '-cp', folder, 'lol.xmusya.chromatok.Check'], capture_output=True, text=True)
             self.assertEqual(0, ran.returncode, ran.stderr)

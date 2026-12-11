@@ -9,7 +9,7 @@ class NativeFlagsTests(unittest.TestCase):
    file=pathlib.Path(folder)/'09tK.1.smali'
    file.write_text('.class public final LX/09tK;\n.super Ljava/lang/Object;\n.method public final LIZJ(ILjava/lang/String;ZZ)Z\n    .registers 13\n    const/4 v0, 0x0\n    return v0\n.end method\n',encoding='utf-8')
    self.assertEqual({dexpatch.FLAG_LABEL:1},dexpatch.rewrite_flag_reader(folder))
-   self.assertIn('invoke-static/range {p2 .. p2}, Lcat/narezany/margyt/Flags;->forcedBoolean(Ljava/lang/String;)Ljava/lang/Boolean;',file.read_text())
+   self.assertIn('invoke-static/range {p2 .. p2}, Llol/xmusya/chromatok/Flags;->forcedBoolean(Ljava/lang/String;)Ljava/lang/Boolean;',file.read_text())
  def test_a_reader_with_no_register_to_spare_stops_the_build(self):
   with tempfile.TemporaryDirectory() as folder:
    file=pathlib.Path(folder)/'09tK.smali'
@@ -29,17 +29,17 @@ class NativeFlagsTests(unittest.TestCase):
  @unittest.skipUnless(shutil.which('javac'),'JDK required')
  def test_the_table_of_answers_follows_the_switches(self):
   sources={
-   'cat/narezany/margyt/FlagObjects.java':'package cat.narezany.margyt;class FlagObjects{static Object build(String j,Class<?> t){return null;}}',
+   'lol/xmusya/chromatok/FlagObjects.java':'package lol.xmusya.chromatok;class FlagObjects{static Object build(String j,Class<?> t){return null;}}',
    'android/content/Context.java':'package android.content;import java.util.*;public class Context {public static int MODE_PRIVATE=0;public static Map<String,SharedPreferences> files=new HashMap<>();public SharedPreferences getSharedPreferences(String n,int m){return files.get(n);}}',
    'android/content/SharedPreferences.java':'package android.content;import java.util.*;public interface SharedPreferences {boolean getBoolean(String k,boolean d);int getInt(String k,int d);Map<String,?> getAll();Editor edit();interface Editor {Editor putBoolean(String k,boolean v);Editor putInt(String k,int v);Editor putLong(String k,long v);Editor putFloat(String k,float v);Editor putString(String k,String v);Editor remove(String k);Editor clear();void apply();}}',
    'com/bytedance/ies/abmock/SettingsManager.java':'package com.bytedance.ies.abmock;public class SettingsManager {public static boolean LIZ(String k,boolean v){return v;}public static int LJ(String k,int v){return v;}public static long LJFF(String k,long v){return v;}public static String LJI(String k,String v){return v;}public static float LIZJ(String k,float v){return v;}public static double LIZIZ(String k,double v){return v;}}',
-   'cat/narezany/margyt/Margy.java':'package cat.narezany.margyt;class Margy {static String PREFS="test";static android.content.Context context(){return new android.content.Context();}}',
-   'cat/narezany/margyt/Feed.java':'package cat.narezany.margyt;class Feed {static boolean isEnabled(){return false;}}',
-   'cat/narezany/margyt/DevMode.java':'package cat.narezany.margyt;class DevMode {static boolean on;static boolean isOn(){return on;}}',
-   'cat/narezany/margyt/Diary.java':'package cat.narezany.margyt;class Diary {static void note(String line){}static void detail(String line){}}',
-   'cat/narezany/margyt/FlagGuard.java':'package cat.narezany.margyt;class FlagGuard {static boolean allows(){return true;}static void again(){}}',
-   'cat/narezany/margyt/Flags.java':(ROOT/'inject/java/cat/narezany/margyt/Flags.java').read_text(encoding='utf-8'),
-   'cat/narezany/margyt/FlagHarness.java':"""package cat.narezany.margyt;import android.content.*;import java.util.*;public class FlagHarness {
+   'lol/xmusya/chromatok/Margy.java':'package lol.xmusya.chromatok;class Margy {static String PREFS="test";static android.content.Context context(){return new android.content.Context();}}',
+   'lol/xmusya/chromatok/Feed.java':'package lol.xmusya.chromatok;class Feed {static boolean isEnabled(){return false;}}',
+   'lol/xmusya/chromatok/DevMode.java':'package lol.xmusya.chromatok;class DevMode {static boolean on;static boolean isOn(){return on;}}',
+   'lol/xmusya/chromatok/Diary.java':'package lol.xmusya.chromatok;class Diary {static void note(String line){}static void detail(String line){}}',
+   'lol/xmusya/chromatok/FlagGuard.java':'package lol.xmusya.chromatok;class FlagGuard {static boolean allows(){return true;}static void again(){}}',
+   'lol/xmusya/chromatok/Flags.java':(ROOT/'inject/java/lol/xmusya/chromatok/Flags.java').read_text(encoding='utf-8'),
+   'lol/xmusya/chromatok/FlagHarness.java':"""package lol.xmusya.chromatok;import android.content.*;import java.util.*;public class FlagHarness {
     static class Prefs implements SharedPreferences,SharedPreferences.Editor {Map<String,Object> values=new HashMap<>();public boolean getBoolean(String k,boolean d){return values.containsKey(k)?(Boolean)values.get(k):d;}public int getInt(String k,int d){return values.containsKey(k)?(Integer)values.get(k):d;}public Map<String,?> getAll(){return new HashMap<String,Object>(values);}public Editor edit(){return this;}public Editor putBoolean(String k,boolean v){values.put(k,v);return this;}public Editor putInt(String k,int v){values.put(k,v);return this;}public Editor putLong(String k,long v){values.put(k,v);return this;}public Editor putFloat(String k,float v){values.put(k,v);return this;}public Editor putString(String k,String v){values.put(k,v);return this;}public Editor remove(String k){values.remove(k);return this;}public Editor clear(){values.clear();return this;}public void apply(){}}
     static void check(boolean v,String what){if(!v)throw new AssertionError(what);}
     public static void main(String[]args){
@@ -75,5 +75,5 @@ class NativeFlagsTests(unittest.TestCase):
    for name,source in sources.items():
     file=room/name;file.parent.mkdir(parents=True,exist_ok=True);file.write_text(source,encoding='utf-8')
    built=subprocess.run(['javac','-source','8','-target','8','-encoding','UTF-8','-d',folder]+[str(room/name) for name in sources],capture_output=True,text=True);self.assertEqual(0,built.returncode,built.stderr)
-   ran=subprocess.run(['java','-cp',folder,'cat.narezany.margyt.FlagHarness'],capture_output=True,text=True);self.assertEqual(0,ran.returncode,ran.stderr)
+   ran=subprocess.run(['java','-cp',folder,'lol.xmusya.chromatok.FlagHarness'],capture_output=True,text=True);self.assertEqual(0,ran.returncode,ran.stderr)
 

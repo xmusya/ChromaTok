@@ -15,19 +15,19 @@ JSON_JAR = next(iter(sorted(j for j in glob.glob(os.path.expanduser(
 
 
 def text_stub():
-    source = (ROOT / "inject/java/cat/narezany/margyt/Text.java").read_text(encoding="utf-8")
+    source = (ROOT / "inject/java/lol/xmusya/chromatok/Text.java").read_text(encoding="utf-8")
     names = sorted(set(re.findall(r"static final String (UI_FILE_\w+)", source)))
-    return "package cat.narezany.margyt;class Text{" + "".join(
+    return "package lol.xmusya.chromatok;class Text{" + "".join(
         'static final String %s="%s";' % (name, name) for name in names) + "}"
 
 
 STUBS = {
     "android/content/Context.java": "package android.content;public class Context{public java.io.File getFilesDir(){"
         "return new java.io.File(System.getProperty(\"java.io.tmpdir\"));}}",
-    "cat/narezany/margyt/Diary.java": "package cat.narezany.margyt;class Diary{static void note(String s){}}",
+    "lol/xmusya/chromatok/Diary.java": "package lol.xmusya.chromatok;class Diary{static void note(String s){}}",
 }
 
-HARNESS = r'''package cat.narezany.margyt;
+HARNESS = r'''package lol.xmusya.chromatok;
 public class Test{
  static void check(boolean ok,String what){if(!ok)throw new AssertionError(what);}
  static String refused(String json){try{UiStyle.read(json.getBytes("UTF-8"),null);return null;}catch(UiStyle.Refused r){return r.getMessage();}catch(Exception e){throw new RuntimeException(e);}}
@@ -72,9 +72,9 @@ class UiStyleTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             work = pathlib.Path(directory)
             sources = dict(STUBS)
-            sources["cat/narezany/margyt/Text.java"] = text_stub()
-            sources["cat/narezany/margyt/UiStyle.java"] = (ROOT / "inject/java/cat/narezany/margyt/UiStyle.java").read_text(encoding="utf-8")
-            sources["cat/narezany/margyt/Test.java"] = HARNESS
+            sources["lol/xmusya/chromatok/Text.java"] = text_stub()
+            sources["lol/xmusya/chromatok/UiStyle.java"] = (ROOT / "inject/java/lol/xmusya/chromatok/UiStyle.java").read_text(encoding="utf-8")
+            sources["lol/xmusya/chromatok/Test.java"] = HARNESS
             for name, content in sources.items():
                 path = work / name
                 path.parent.mkdir(parents=True, exist_ok=True)
@@ -82,7 +82,7 @@ class UiStyleTest(unittest.TestCase):
             built = subprocess.run(["javac", "-encoding", "UTF-8", "-cp", JSON_JAR, "-d", str(work)]
                                    + [str(work / n) for n in sources], capture_output=True, text=True)
             self.assertEqual(0, built.returncode, built.stderr)
-            run = subprocess.run(["java", "-cp", str(work) + os.pathsep + JSON_JAR, "cat.narezany.margyt.Test",
+            run = subprocess.run(["java", "-cp", str(work) + os.pathsep + JSON_JAR, "lol.xmusya.chromatok.Test",
                                   str(ROOT / "examples/aero.mtui")], capture_output=True, text=True)
             self.assertEqual(0, run.returncode, run.stdout + run.stderr)
 
