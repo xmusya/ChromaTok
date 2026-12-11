@@ -249,6 +249,17 @@ public final class Badges {
         return badge.margy ? dimColour(base, dimLevel()) : base;
     }
 
+    static void reloadSettings() {
+        cachedMode = null;
+        cachedDim = null;
+        cached = null;
+        ownFrom = null;
+        Context context = Margy.context();
+        if (context != null) applyCached(context);
+        Frames.trimMemory();
+        told();
+    }
+
     static Bitmap dimBitmap(Bitmap src, float level) {
         if (src == null || level >= 0.99f) return src;
         int v = Math.max(0, Math.min(255, Math.round(255f * Math.max(0f, Math.min(1f, level)))));

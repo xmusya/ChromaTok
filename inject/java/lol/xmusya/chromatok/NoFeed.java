@@ -48,6 +48,15 @@ final class NoFeed {
         }
     }
 
+    static void reloadSettings() {
+        known = -1;
+        if (!on()) {
+            View home = hidden.get();
+            if (home != null) home.post(() -> home.setVisibility(View.VISIBLE));
+            hidden = new WeakReference<>(null);
+        }
+    }
+
     /** The main screen came up (SettingsRow): the bar is found once it is built, and kept watch over. */
     static void attach(Activity activity) {
         if (!on() || activity == null || activity.getWindow() == null) return;

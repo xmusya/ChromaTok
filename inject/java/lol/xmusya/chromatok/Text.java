@@ -972,6 +972,24 @@ final class Text {
                 count + " settings will change. Account, tokens, history and cache are untouched.");
     }
 
+    static final String BACKUP_PRESETS = pick("Пресеты оформления", "Пресети оформлення", "Appearance presets");
+    static final String BACKUP_PRESETS_NOTE = pick("Готовые стили и сохранённые наборы в одно касание", "Готові стилі та збережені набори в один дотик", "Ready styles and saved sets in one tap");
+    static final String BACKUP_PRESET_SAVE = pick("Сохранить текущий стиль", "Зберегти поточний стиль", "Save current style");
+    static final String BACKUP_PRESET_HINT = pick("Название пресета", "Назва пресета", "Preset name");
+    static final String BACKUP_PRESET_DELETE = pick("Удалить пресет", "Видалити пресет", "Delete preset");
+    static final String BACKUP_CLIP_EXPORT = pick("Скопировать настройки", "Скопіювати налаштування", "Copy settings");
+    static final String BACKUP_CLIP_EXPORT_NOTE = pick("JSON в буфер обмена — удобно отправить в чат", "JSON у буфер обміну — зручно надіслати в чат", "JSON to clipboard — easy to share in chat");
+    static final String BACKUP_CLIP_IMPORT = pick("Вставить из буфера", "Вставити з буфера", "Paste from clipboard");
+    static final String BACKUP_CLIP_IMPORT_NOTE = pick("Проверит текст из буфера перед применением", "Перевірить текст із буфера перед застосуванням", "Validates clipboard text before applying");
+    static final String BACKUP_CLIP_EMPTY = pick("Буфер обмена пуст", "Буфер обміну порожній", "Clipboard is empty");
+
+    static String presetNote(int count, boolean builtIn) {
+        String kind = builtIn
+                ? pick("Встроенный", "Вбудований", "Built-in")
+                : pick("Сохранённый", "Збережений", "Saved");
+        return kind + " · " + count + " " + pick("параметров", "параметрів", "keys");
+    }
+
     static final String NO_WATERMARK = pick(
             "Без водяного знака", "Без водяного знака", "Without the watermark");
 

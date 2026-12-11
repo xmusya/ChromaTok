@@ -49,6 +49,11 @@ public final class MotionBlur {
         if (c != null) c.getSharedPreferences(Margy.PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY, value).apply();
     }
 
+    static void reloadSettings() {
+        on = null;
+        strength = -1;
+    }
+
     /** 0 to 100: how much blur a given speed makes. */
     static int strength() {
         if (strength < 0) {
