@@ -141,23 +141,24 @@ public final class Badges {
 
     private static int readLegacyServerMargy(android.content.SharedPreferences prefs) {
         try {
-            return prefs.getBoolean("server_margy", true) ? BOTH : CHROMATOK;
+            return prefs.getBoolean("server_margy", false) ? MARGYT : BOTH;
         } catch (ClassCastException ignored) {
         }
         try {
             String raw = prefs.getString("server_margy", null);
             if (raw != null) {
                 String v = raw.trim().toLowerCase(java.util.Locale.ROOT);
-                if ("false".equals(v) || "0".equals(v) || "no".equals(v) || "off".equals(v) || "chromatok".equals(v)) {
-                    return CHROMATOK;
+                if ("chromatok".equals(v) || "chroma".equals(v)) return CHROMATOK;
+                if ("true".equals(v) || "1".equals(v) || "yes".equals(v) || "on".equals(v)
+                        || "margyt".equals(v) || "margy".equals(v)) {
+                    return MARGYT;
                 }
-                if ("margyt".equals(v) || "margy".equals(v)) return MARGYT;
                 return BOTH;
             }
         } catch (ClassCastException ignored) {
         }
         try {
-            return prefs.getInt("server_margy", 1) == 0 ? CHROMATOK : BOTH;
+            return prefs.getInt("server_margy", 0) != 0 ? MARGYT : BOTH;
         } catch (Throwable ignored) {
             return BOTH;
         }
