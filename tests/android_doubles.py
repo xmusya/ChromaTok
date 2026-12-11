@@ -32,10 +32,10 @@ public ViewGroup.LayoutParams params;public ViewGroup.LayoutParams getLayoutPara
 'android/graphics/PorterDuffColorFilter.java':'package android.graphics;public class PorterDuffColorFilter {public PorterDuffColorFilter(int c,PorterDuff.Mode m){}}',
 'android/view/animation/DecelerateInterpolator.java':'package android.view.animation;public class DecelerateInterpolator {}',
 'android/animation/ValueAnimator.java':'package android.animation;public class ValueAnimator {int value;public interface AnimatorUpdateListener {void onAnimationUpdate(ValueAnimator v);}public static ValueAnimator ofInt(int a,int b){ValueAnimator v=new ValueAnimator();v.value=b;return v;}public void setDuration(long l){}public void setInterpolator(Object o){}public void addUpdateListener(AnimatorUpdateListener l){l.onAnimationUpdate(this);}public Object getAnimatedValue(){return value;}public void start(){}public void cancel(){}}',
-'cat/narezany/margyt/Accent.java':'package cat.narezany.margyt;class Accent {static int colour(){return 0xffa4c9ff;}}',
-'cat/narezany/margyt/LockArt.java':'package cat.narezany.margyt;class LockArt {static final int WIDTH=20,HEIGHT=26;static android.graphics.Bitmap get(boolean b){return null;}}'
+'lol/xmusya/chromatok/Accent.java':'package lol.xmusya.chromatok;class Accent {static int colour(){return 0xffa4c9ff;}}',
+'lol/xmusya/chromatok/LockArt.java':'package lol.xmusya.chromatok;class LockArt {static final int WIDTH=20,HEIGHT=26;static android.graphics.Bitmap get(boolean b){return null;}}'
 }
-STUBS['cat/narezany/margyt/PlayerTools.java']='package cat.narezany.margyt;class PlayerTools{static float rate=2;static int writes;static float speed(){return rate;}static boolean applyHoldRate(){writes++;return true;}}'
+STUBS['lol/xmusya/chromatok/PlayerTools.java']='package lol.xmusya.chromatok;class PlayerTools{static float rate=2;static int writes;static float speed(){return rate;}static boolean applyHoldRate(){writes++;return true;}}'
 STUBS['android/view/ViewGroup.java']+='}'
 
 
@@ -46,13 +46,13 @@ def mod_doubles():
     about; `Probe` is the same constants with nothing behind them.
     """
     import re
-    base = ROOT / 'inject/java/cat/narezany/margyt'
+    base = ROOT / 'inject/java/lol/xmusya/chromatok'
     probe = (base / 'Probe.java').read_text(encoding='utf-8')
     constants = ' '.join(re.search(r'static final int (THEME.*?);', probe, re.S).group(1).split())
     return {
-        'cat/narezany/margyt/Probe.java': 'package cat.narezany.margyt;final class Probe{static final int %s;'
+        'lol/xmusya/chromatok/Probe.java': 'package lol.xmusya.chromatok;final class Probe{static final int %s;'
             'static long start(){return 0L;}static void stop(int what,long started){}}' % constants,
-        'cat/narezany/margyt/Names.java': (base / 'Names.java').read_text(encoding='utf-8'),
+        'lol/xmusya/chromatok/Names.java': (base / 'Names.java').read_text(encoding='utf-8'),
         'android/util/SparseArray.java': 'package android.util;public class SparseArray<E>{private final java.util.HashMap<Integer,E> held=new java.util.HashMap<>();'
             'public E get(int key){return held.get(key);}public void put(int key,E value){held.put(key,value);}}',
     }
@@ -63,16 +63,16 @@ def with_mod(sources):
     doubles = mod_doubles()
     everything = ' '.join(sources.values())
     if 'Probe.' in everything:
-        sources.setdefault('cat/narezany/margyt/Probe.java', doubles['cat/narezany/margyt/Probe.java'])
+        sources.setdefault('lol/xmusya/chromatok/Probe.java', doubles['lol/xmusya/chromatok/Probe.java'])
     if 'Local.of(' in everything:
         # the words as they were written: the tests read the Russian
-        sources.setdefault('cat/narezany/margyt/Local.java',
-                           'package cat.narezany.margyt;final class Local{static String of(String russian){return russian;}}')
+        sources.setdefault('lol/xmusya/chromatok/Local.java',
+                           'package lol.xmusya.chromatok;final class Local{static String of(String russian){return russian;}}')
     if 'android.os.Process.' in everything:
         sources.setdefault('android/os/Process.java',
                            'package android.os;public class Process{public static int myUid(){return 10000;}}')
     if 'Names.' in everything:
-        sources.setdefault('cat/narezany/margyt/Names.java', doubles['cat/narezany/margyt/Names.java'])
+        sources.setdefault('lol/xmusya/chromatok/Names.java', doubles['lol/xmusya/chromatok/Names.java'])
         sources.setdefault('android/util/SparseArray.java', doubles['android/util/SparseArray.java'])
     if 'Design.' in everything:
         surface = ''
@@ -81,8 +81,8 @@ def with_mod(sources):
                        'Surface(Object host,Object before){}public void draw(android.graphics.Canvas c){}'
                        'public void setAlpha(int a){}public void setColorFilter(android.graphics.ColorFilter f){}'
                        'public int getOpacity(){return -3;}}')
-        sources.setdefault('cat/narezany/margyt/Design.java',
-            'package cat.narezany.margyt;final class Design{static boolean active,fluentActive;static boolean glass(){return active;}'
+        sources.setdefault('lol/xmusya/chromatok/Design.java',
+            'package lol.xmusya.chromatok;final class Design{static boolean active,fluentActive;static boolean glass(){return active;}'
             'static boolean fluent(){return fluentActive;}static boolean frosted(){return active||fluentActive;}'
             'static boolean controlsGlass(){return active;}static boolean controlsFluent(){return fluentActive;}'
             'static boolean controlsFrosted(){return active||fluentActive;}static String key(){return active?"glass":fluentActive?"fluent":"md3";}'
@@ -95,18 +95,18 @@ def with_mod(sources):
             + ('static class FixedGradient extends android.graphics.drawable.GradientDrawable{}'
                if 'Design.FixedGradient' in everything else '') + surface + '}')
         if 'SettingsActivity' in everything:
-            sources.setdefault('cat/narezany/margyt/SettingsActivity.java',
-                'package cat.narezany.margyt;class SettingsActivity extends android.content.Context{}')
-        sources.setdefault('cat/narezany/margyt/UiStyle.java',
-            'package cat.narezany.margyt;final class UiStyle{static final int MD3=0,GLASS=1,FLUENT=2;'
+            sources.setdefault('lol/xmusya/chromatok/SettingsActivity.java',
+                'package lol.xmusya.chromatok;class SettingsActivity extends android.content.Context{}')
+        sources.setdefault('lol/xmusya/chromatok/UiStyle.java',
+            'package lol.xmusya.chromatok;final class UiStyle{static final int MD3=0,GLASS=1,FLUENT=2;'
             'float card=16,inner=4,sheet=28,small=24,bar=-1,gap=2,blur=1.45f,tint=.24f,refraction=1,dispersion=.065f,grain=.003f,windowBlur=0,'
             'bounce=1.6f,press=.985f,cardLift=.045f;int duration=300,base=0,controls=0;boolean neutral;String key="md3",name="Material 3";}')
     if 'ViceGradient.' in everything:
         # the Vice City sunset is off in the tests: cards keep their flat colour
         sources.setdefault('android/graphics/Shader.java', 'package android.graphics;public class Shader{}')
-        sources.setdefault('cat/narezany/margyt/ViceGradient.java',
-            'package cat.narezany.margyt;final class ViceGradient{static android.graphics.Shader cardShader(Object v){return null;}}')
+        sources.setdefault('lol/xmusya/chromatok/ViceGradient.java',
+            'package lol.xmusya.chromatok;final class ViceGradient{static android.graphics.Shader cardShader(Object v){return null;}}')
     if 'GlassOptics.' in everything:
-        sources.setdefault('cat/narezany/margyt/GlassOptics.java',
-            'package cat.narezany.margyt;final class GlassOptics{static float viewTouchX,viewTouchY;}')
+        sources.setdefault('lol/xmusya/chromatok/GlassOptics.java',
+            'package lol.xmusya.chromatok;final class GlassOptics{static float viewTouchX,viewTouchY;}')
     return sources

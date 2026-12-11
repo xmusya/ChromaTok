@@ -121,16 +121,16 @@ class AxmlTest(unittest.TestCase):
         """
         axml = Axml.parse(self.raw)
         manifest_module.set_label(axml, "MargyT")
-        manifest_module.add_activity(axml, "cat.narezany.margyt.SettingsActivity",
+        manifest_module.add_activity(axml, "lol.xmusya.chromatok.SettingsActivity",
                                      "MargyT settings", 0x0103012C)
         again = Axml.parse(axml.build())
 
         names = [again.attr_string(node, "name") for node in again.elements("activity")]
-        self.assertIn("cat.narezany.margyt.SettingsActivity", names)
+        self.assertIn("lol.xmusya.chromatok.SettingsActivity", names)
         self.assertIn("cat.narezany.fixture.MainActivity", names)
 
         added = [n for n in again.elements("activity")
-                 if again.attr_string(n, "name") == "cat.narezany.margyt.SettingsActivity"][0]
+                 if again.attr_string(n, "name") == "lol.xmusya.chromatok.SettingsActivity"][0]
         self.assertEqual(again.attr_string(added, "label"), "MargyT settings")
         self.assertEqual(again.attr(added, "theme").data, 0x0103012C)
         self.assertEqual(again.attr(added, "exported").data, 0xFFFFFFFF)
@@ -139,34 +139,34 @@ class AxmlTest(unittest.TestCase):
 
         # the app's own launcher entry is untouched, and ours is not one
         launchers = [again.attr_string(n, "name") for n in manifest_module.launcher_elements(again)]
-        self.assertNotIn("cat.narezany.margyt.SettingsActivity", launchers)
+        self.assertNotIn("lol.xmusya.chromatok.SettingsActivity", launchers)
         self.assertIn("cat.narezany.fixture.Splash", launchers)
 
     def test_a_launcher_activity_gets_a_task_of_its_own(self):
         """Asked for an entry on the home screen, it comes with what that needs."""
         axml = Axml.parse(self.raw)
-        manifest_module.add_activity(axml, "cat.narezany.margyt.SettingsActivity",
-                                     "MargyT settings", 0x0103012C, "cat.narezany.margyt",
+        manifest_module.add_activity(axml, "lol.xmusya.chromatok.SettingsActivity",
+                                     "MargyT settings", 0x0103012C, "lol.xmusya.chromatok",
                                      launcher=True)
         again = Axml.parse(axml.build())
 
         added = [n for n in again.elements("activity")
-                 if again.attr_string(n, "name") == "cat.narezany.margyt.SettingsActivity"][0]
-        self.assertEqual(again.attr_string(added, "taskAffinity"), "cat.narezany.margyt")
+                 if again.attr_string(n, "name") == "lol.xmusya.chromatok.SettingsActivity"][0]
+        self.assertEqual(again.attr_string(added, "taskAffinity"), "lol.xmusya.chromatok")
         self.assertEqual(again.attr(added, "launchMode").data,
                          manifest_module.LAUNCH_SINGLE_TASK)
         launchers = [again.attr_string(n, "name") for n in manifest_module.launcher_elements(again)]
-        self.assertIn("cat.narezany.margyt.SettingsActivity", launchers)
+        self.assertIn("lol.xmusya.chromatok.SettingsActivity", launchers)
         self.assertIn("cat.narezany.fixture.Splash", launchers)
 
     def test_a_provider_can_be_declared(self):
         axml = Axml.parse(self.raw)
-        manifest_module.add_provider(axml, "cat.narezany.margyt.MargyProvider",
+        manifest_module.add_provider(axml, "lol.xmusya.chromatok.MargyProvider",
                                      "cat.narezany.fixture.margyt")
         again = Axml.parse(axml.build())
         providers = {again.attr_string(n, "name"): n for n in again.elements("provider")}
-        self.assertIn("cat.narezany.margyt.MargyProvider", providers)
-        added = providers["cat.narezany.margyt.MargyProvider"]
+        self.assertIn("lol.xmusya.chromatok.MargyProvider", providers)
+        added = providers["lol.xmusya.chromatok.MargyProvider"]
         self.assertEqual(again.attr_string(added, "authorities"), "cat.narezany.fixture.margyt")
         self.assertEqual(again.attr(added, "exported").data, 0)
         self.assertIn("cat.narezany.fixture.P", providers)  # the ones already there stay
@@ -174,7 +174,7 @@ class AxmlTest(unittest.TestCase):
     def test_the_screen_the_row_goes_on_is_the_one_the_mod_looks_for(self):
         """The build refuses an apk whose settings screen has been renamed."""
         from margyt.build import TIKTOK_SETTINGS
-        source = os.path.join(ROOT, "inject", "java", "cat", "narezany", "margyt",
+        source = os.path.join(ROOT, "inject", "java", "lol", "xmusya", "chromatok",
                               "SettingsRow.java")
         with open(source, encoding="utf-8") as handle:
             self.assertIn('"%s"' % TIKTOK_SETTINGS, handle.read())
@@ -382,7 +382,7 @@ class SwitchSourceTest(unittest.TestCase):
     """The settings rebuild must not erase the switch that was just tapped."""
 
     def test_switch_keeps_its_interpolated_position_when_tapped_again(self):
-        source = os.path.join(ROOT, "inject", "java", "cat", "narezany", "margyt",
+        source = os.path.join(ROOT, "inject", "java", "lol", "xmusya", "chromatok",
                               "M3Switch.java")
         with open(source, encoding="utf-8") as handle:
             java = handle.read()
@@ -391,7 +391,7 @@ class SwitchSourceTest(unittest.TestCase):
         self.assertIn("!interruptingAnimation && animation == animator", java)
 
     def test_settings_wait_for_a_switch_transition_before_rebuilding(self):
-        source = os.path.join(ROOT, "inject", "java", "cat", "narezany", "margyt",
+        source = os.path.join(ROOT, "inject", "java", "lol", "xmusya", "chromatok",
                               "SettingsActivity.java")
         with open(source, encoding="utf-8") as handle:
             java = handle.read()
@@ -407,7 +407,7 @@ class AccentSourceTest(unittest.TestCase):
     """A chosen accent has to reach both ordinary views and the Lottie heart."""
 
     def test_changing_the_accent_invalidates_the_last_colour_translation(self):
-        source = os.path.join(ROOT, "inject", "java", "cat", "narezany", "margyt",
+        source = os.path.join(ROOT, "inject", "java", "lol", "xmusya", "chromatok",
                               "Accent.java")
         with open(source, encoding="utf-8") as handle:
             java = handle.read()
@@ -416,7 +416,7 @@ class AccentSourceTest(unittest.TestCase):
         self.assertIn("forget();", java[start:end])
 
     def test_the_like_animation_accent_is_recoloured_without_touching_packs(self):
-        source = os.path.join(ROOT, "inject", "java", "cat", "narezany", "margyt",
+        source = os.path.join(ROOT, "inject", "java", "lol", "xmusya", "chromatok",
                               "Accent.java")
         with open(source, encoding="utf-8") as handle:
             java = handle.read()
@@ -429,7 +429,7 @@ class AccentSourceTest(unittest.TestCase):
         self.assertIn("LikeColors.colour()", java)
 
     def test_feed_like_assets_are_recoloured_at_the_asset_manager_hook(self):
-        source = os.path.join(ROOT, "inject", "java", "cat", "narezany", "margyt",
+        source = os.path.join(ROOT, "inject", "java", "lol", "xmusya", "chromatok",
                               "Accent.java")
         with open(source, encoding="utf-8") as handle:
             java = handle.read()
@@ -440,7 +440,7 @@ class AccentSourceTest(unittest.TestCase):
         self.assertIn("lower.endsWith(\".png\")", java)
 
     def test_feed_lottie_animation_names_are_recoloured_before_loading(self):
-        source = os.path.join(ROOT, "inject", "java", "cat", "narezany", "margyt",
+        source = os.path.join(ROOT, "inject", "java", "lol", "xmusya", "chromatok",
                               "Accent.java")
         with open(source, encoding="utf-8") as handle:
             java = handle.read()
@@ -453,7 +453,7 @@ class AccentSourceTest(unittest.TestCase):
         self.assertIn("tt_feed_like_tap_quick_tux_lottie.json", patcher)
 
     def test_profile_capture_uses_real_account_model_and_is_throttled(self):
-        source = os.path.join(ROOT, "inject", "java", "cat", "narezany", "margyt",
+        source = os.path.join(ROOT, "inject", "java", "lol", "xmusya", "chromatok",
                               "Account.java")
         with open(source, encoding="utf-8") as handle:
             java = handle.read()
@@ -462,7 +462,7 @@ class AccentSourceTest(unittest.TestCase):
         self.assertIn("now - currentUserCapturedAt >= 120000L", java)
 
     def test_full_accent_picker_covers_the_marked_tiktok_controls(self):
-        root = os.path.join(ROOT, "inject", "java", "cat", "narezany", "margyt")
+        root = os.path.join(ROOT, "inject", "java", "lol", "xmusya", "chromatok")
         with open(os.path.join(root, "SettingsActivity.java"), encoding="utf-8") as handle:
             settings = handle.read()
         with open(os.path.join(root, "AppearanceColors.java"), encoding="utf-8") as handle:
@@ -478,7 +478,7 @@ class AccentSourceTest(unittest.TestCase):
         self.assertIn('"unread_badge"', colors)
 
     def test_settings_rebuild_restores_scroll_and_keeps_icon_columns_aligned(self):
-        source = os.path.join(ROOT, "inject", "java", "cat", "narezany", "margyt",
+        source = os.path.join(ROOT, "inject", "java", "lol", "xmusya", "chromatok",
                               "SettingsActivity.java")
         with open(source, encoding="utf-8") as handle:
             java = handle.read()
@@ -490,7 +490,7 @@ class AccentSourceTest(unittest.TestCase):
         self.assertIn("centre(scroll, chosen)", java)
 
     def test_theme_role_list_is_collapsed_and_sections_use_grouped_surfaces(self):
-        source = os.path.join(ROOT, "inject", "java", "cat", "narezany", "margyt",
+        source = os.path.join(ROOT, "inject", "java", "lol", "xmusya", "chromatok",
                               "SettingsActivity.java")
         with open(source, encoding="utf-8") as handle:
             java = handle.read()
@@ -499,14 +499,14 @@ class AccentSourceTest(unittest.TestCase):
         card = java[java.index("private LinearLayout card()"):java.index("private View wrap(")]
         self.assertIn("new Expressive.Group(this, skin.card", card)
         self.assertNotIn("setStroke(", card)
-        with open(os.path.join(ROOT, "inject", "java", "cat", "narezany", "margyt",
+        with open(os.path.join(ROOT, "inject", "java", "lol", "xmusya", "chromatok",
                                "Expressive.java"), encoding="utf-8") as handle:
             expressive = handle.read()
         for at in [i for i in range(len(expressive)) if expressive.startswith("setStroke(", i)]:
             self.assertIn("Design.fluent()", expressive[max(0, at - 400):at])
 
     def test_feed_and_comment_likes_repaint_after_accent_change(self):
-        root = os.path.join(ROOT, "inject", "java", "cat", "narezany", "margyt")
+        root = os.path.join(ROOT, "inject", "java", "lol", "xmusya", "chromatok")
         with open(os.path.join(root, "Accent.java"), encoding="utf-8") as handle:
             accent = handle.read()
         with open(os.path.join(root, "LikeColors.java"), encoding="utf-8") as handle:
@@ -519,7 +519,7 @@ class AccentSourceTest(unittest.TestCase):
         self.assertIn("view.isSelected() || view.isActivated()", likes)
 
     def test_burn_in_fade_walks_mixed_video_and_chrome_subtrees(self):
-        source = os.path.join(ROOT, "inject", "java", "cat", "narezany", "margyt",
+        source = os.path.join(ROOT, "inject", "java", "lol", "xmusya", "chromatok",
                               "Dim.java")
         with open(source, encoding="utf-8") as handle:
             java = handle.read()
@@ -529,7 +529,7 @@ class AccentSourceTest(unittest.TestCase):
         self.assertIn("fadeChrome(group.getChildAt(i), alpha, depth + 1)", mixed)
 
     def test_theme_reset_and_accent_role_share_the_actual_accent_preference(self):
-        root = os.path.join(ROOT, "inject", "java", "cat", "narezany", "margyt")
+        root = os.path.join(ROOT, "inject", "java", "lol", "xmusya", "chromatok")
         with open(os.path.join(root, "AppearanceColors.java"), encoding="utf-8") as handle:
             colors = handle.read()
         with open(os.path.join(root, "Themes.java"), encoding="utf-8") as handle:
@@ -540,7 +540,7 @@ class AccentSourceTest(unittest.TestCase):
         self.assertIn("AppearanceColors.reset()", reset)
 
     def test_settings_entry_uses_the_default_mod_icon(self):
-        source = os.path.join(ROOT, "inject", "java", "cat", "narezany", "margyt",
+        source = os.path.join(ROOT, "inject", "java", "lol", "xmusya", "chromatok",
                               "SettingsRow.java")
         with open(source, encoding="utf-8") as handle:
             java = handle.read()
@@ -556,7 +556,7 @@ class DimSourceTest(unittest.TestCase):
     """The anti-burn pass may dim controls, never corrupt their own alpha."""
 
     def test_only_a_player_under_the_screen_centre_is_dimmed(self):
-        source = os.path.join(ROOT, "inject", "java", "cat", "narezany", "margyt",
+        source = os.path.join(ROOT, "inject", "java", "lol", "xmusya", "chromatok",
                               "Dim.java")
         with open(source, encoding="utf-8") as handle:
             java = handle.read()
@@ -565,7 +565,7 @@ class DimSourceTest(unittest.TestCase):
         self.assertIn("return null;", java[java.index("private static View surface"):])
 
     def test_a_recreated_top_bar_is_searched_for_again(self):
-        source = os.path.join(ROOT, "inject", "java", "cat", "narezany", "margyt",
+        source = os.path.join(ROOT, "inject", "java", "lol", "xmusya", "chromatok",
                               "Dim.java")
         with open(source, encoding="utf-8") as handle:
             java = handle.read()
@@ -574,7 +574,7 @@ class DimSourceTest(unittest.TestCase):
         self.assertNotIn("private static volatile boolean searched;", java)
 
     def test_both_navigation_rails_are_dimmed_but_player_subtrees_are_not(self):
-        source = os.path.join(ROOT, "inject", "java", "cat", "narezany", "margyt",
+        source = os.path.join(ROOT, "inject", "java", "lol", "xmusya", "chromatok",
                               "Dim.java")
         with open(source, encoding="utf-8") as handle:
             java = handle.read()
@@ -583,7 +583,7 @@ class DimSourceTest(unittest.TestCase):
         self.assertIn("!hasPlayer(child, 0)", java)
 
     def test_pixel_shift_is_removed_including_saved_preferences(self):
-        with open(os.path.join(ROOT, "inject/java/cat/narezany/margyt/Dim.java"), encoding="utf-8") as source:
+        with open(os.path.join(ROOT, "inject/java/lol/xmusya/chromatok/Dim.java"), encoding="utf-8") as source:
             java = source.read()
         self.assertIn("isShiftEnabled() { return false; }", java)
         self.assertNotIn("setTranslationX", java)
@@ -592,7 +592,7 @@ class DimSourceTest(unittest.TestCase):
 
 class BackupSourceTest(unittest.TestCase):
     def test_backup_is_allowlisted_and_never_exports_account_tokens(self):
-        source = os.path.join(ROOT, "inject", "java", "cat", "narezany", "margyt",
+        source = os.path.join(ROOT, "inject", "java", "lol", "xmusya", "chromatok",
                               "Backup.java")
         with open(source, encoding="utf-8") as handle:
             java = handle.read()
@@ -602,7 +602,7 @@ class BackupSourceTest(unittest.TestCase):
         self.assertIn("MOST_BYTES = 512 * 1024", java)
 
     def test_import_requires_a_review_before_preferences_are_applied(self):
-        source = os.path.join(ROOT, "inject", "java", "cat", "narezany", "margyt",
+        source = os.path.join(ROOT, "inject", "java", "lol", "xmusya", "chromatok",
                               "SettingsActivity.java")
         with open(source, encoding="utf-8") as handle:
             java = handle.read()
@@ -610,7 +610,7 @@ class BackupSourceTest(unittest.TestCase):
         self.assertIn("Backup.apply(this, review)", java)
 
     def test_reset_uses_explicit_groups_not_a_preferences_clear(self):
-        source = os.path.join(ROOT, "inject", "java", "cat", "narezany", "margyt",
+        source = os.path.join(ROOT, "inject", "java", "lol", "xmusya", "chromatok",
                               "Backup.java")
         with open(source, encoding="utf-8") as handle:
             java = handle.read()
@@ -622,7 +622,7 @@ class BackupSourceTest(unittest.TestCase):
 
 class SettingsSearchSourceTest(unittest.TestCase):
     def test_search_filters_to_known_settings_shortcuts(self):
-        source = os.path.join(ROOT, "inject", "java", "cat", "narezany", "margyt",
+        source = os.path.join(ROOT, "inject", "java", "lol", "xmusya", "chromatok",
                               "SettingsActivity.java")
         with open(source, encoding="utf-8") as handle:
             java = handle.read()
@@ -784,13 +784,13 @@ class DexPatchTest(unittest.TestCase):
     def test_the_calls_that_should_move_move(self):
         out = self.rewrite(self.SAMPLE)
         self.assertIn(
-            "invoke-static {v0}, Lcat/narezany/margyt/Region;->"
+            "invoke-static {v0}, Llol/xmusya/chromatok/Region;->"
             "getSimCountryIso(Landroid/telephony/TelephonyManager;)Ljava/lang/String;", out)
         self.assertIn(
-            "invoke-static {v5, v0}, Lcat/narezany/margyt/Region;->"
+            "invoke-static {v5, v0}, Llol/xmusya/chromatok/Region;->"
             "getSimState(Landroid/telephony/TelephonyManager;I)I", out)
         self.assertIn(
-            "invoke-static/range {v10 .. v10}, Lcat/narezany/margyt/Region;->"
+            "invoke-static/range {v10 .. v10}, Llol/xmusya/chromatok/Region;->"
             "hasIccCard(Landroid/telephony/TelephonyManager;)Z", out)
 
     def test_the_calls_that_should_not_move_stay(self):
@@ -801,7 +801,7 @@ class DexPatchTest(unittest.TestCase):
             "invoke-virtual {v0}, Lcom/example/Other;->getSimCountryIso()Ljava/lang/String;", out)
 
     def test_every_target_has_a_method_to_land_in(self):
-        source = os.path.join(ROOT, "inject", "java", "cat", "narezany", "margyt", "Region.java")
+        source = os.path.join(ROOT, "inject", "java", "lol", "xmusya", "chromatok", "Region.java")
         with open(source, encoding="utf-8") as handle:
             java = handle.read()
         for name, _original, _replacement in dexpatch.TARGETS:
@@ -847,7 +847,7 @@ class DexPatchTest(unittest.TestCase):
             with open(path, encoding="utf-8") as handle:
                 out = handle.read()
             self.assertIn(
-                "invoke-static {v0}, Lcat/narezany/margyt/Accent;"
+                "invoke-static {v0}, Llol/xmusya/chromatok/Accent;"
                 "->setAnimation(Ljava/lang/Object;Ljava/lang/String;)V", out)
         finally:
             shutil.rmtree(room, ignore_errors=True)
@@ -855,7 +855,7 @@ class DexPatchTest(unittest.TestCase):
 
 class FeedSpeedLockSourceTest(unittest.TestCase):
     def test_the_mod_no_longer_locks_the_speed_itself(self):
-        path = os.path.join(ROOT, "inject", "java", "cat", "narezany", "margyt",
+        path = os.path.join(ROOT, "inject", "java", "lol", "xmusya", "chromatok",
                             "SpeedGesture.java")
         with open(path, encoding="utf-8") as handle:
             source = handle.read()
@@ -887,9 +887,9 @@ class FeedSpeedLockSourceTest(unittest.TestCase):
             with open(path, encoding="utf-8") as handle:
                 patched = handle.read()
             # the key is the fourth register of one and, past a long, the fifth of the other
-            self.assertIn("    .prologue\n    invoke-static/range {p3 .. p3}, Lcat/narezany/margyt/Flags;"
+            self.assertIn("    .prologue\n    invoke-static/range {p3 .. p3}, Llol/xmusya/chromatok/Flags;"
                           "->forcedInt(Ljava/lang/String;)Ljava/lang/Integer;", patched)
-            self.assertIn("invoke-static/range {p4 .. p4}, Lcat/narezany/margyt/Flags;"
+            self.assertIn("invoke-static/range {p4 .. p4}, Llol/xmusya/chromatok/Flags;"
                           "->forcedLong(Ljava/lang/String;)Ljava/lang/Long;", patched)
             self.assertIn("    move-result-wide v0\n\n    return-wide v0\n\n    :margyt_flag\n", patched)
             # an object is not something the mod can answer with
@@ -960,7 +960,7 @@ class FeedSpeedLockSourceTest(unittest.TestCase):
             text = pattern.sub(target, text)
         # accent(), not colour(): the constants go through the plugins and the
         # mod's own screen does not
-        self.assertIn("invoke-static {}, Lcat/narezany/margyt/Accent;->accent()I", text)
+        self.assertIn("invoke-static {}, Llol/xmusya/chromatok/Accent;->accent()I", text)
         self.assertIn("move-result v1", text)
         self.assertIn("const v4, -0x1d3ac", text)  # a colour that is not the accent
 
@@ -972,7 +972,7 @@ class FeedSpeedLockSourceTest(unittest.TestCase):
                 "->getDownloadAddr()Lcom/ss/android/ugc/aweme/base/model/UrlModel;\n")
         for _label, pattern, target in dexpatch.model_rules():
             text = pattern.sub(target, text)
-        self.assertIn("invoke-static {v3}, Lcat/narezany/margyt/Download;->getDownloadAddr("
+        self.assertIn("invoke-static {v3}, Llol/xmusya/chromatok/Download;->getDownloadAddr("
                       "Lcom/ss/android/ugc/aweme/feed/model/Video;)"
                       "Lcom/ss/android/ugc/aweme/base/model/UrlModel;", text)
         # somebody else's method of the same name is not ours to move
@@ -993,7 +993,7 @@ class FeedSpeedLockSourceTest(unittest.TestCase):
                 "FeedItemList;->getItems()Ljava/util/List;\n")
         for _label, pattern, target in dexpatch.model_rules():
             text = pattern.sub(target, text)
-        self.assertIn("Lcat/narezany/margyt/Feed;->getItems("
+        self.assertIn("Llol/xmusya/chromatok/Feed;->getItems("
                       "Lcom/ss/android/ugc/aweme/feed/model/FeedItemList;)"
                       "Ljava/util/List;", text)
 
@@ -1003,7 +1003,7 @@ class FeedSpeedLockSourceTest(unittest.TestCase):
                 "VideoControl;->allowDownload:Ljava/lang/Boolean;\n")
         for _label, pattern, target in dexpatch.model_rules():
             text = pattern.sub(target, text)
-        self.assertIn("invoke-static {v5}, Lcat/narezany/margyt/Download;->allowDownload("
+        self.assertIn("invoke-static {v5}, Llol/xmusya/chromatok/Download;->allowDownload("
                       "Lcom/ss/android/ugc/aweme/feed/model/VideoControl;)"
                       "Ljava/lang/Boolean;", text)
         self.assertIn("move-result-object v2", text)
@@ -1019,11 +1019,11 @@ class FeedSpeedLockSourceTest(unittest.TestCase):
                 "    invoke-virtual {v4, v1}, Lcom/example/Own;->setColor(I)V\n")
         for _label, pattern, target in dexpatch.accent_rules():
             text = pattern.sub(target, text)
-        self.assertIn("Lcat/narezany/margyt/Accent;->setColor(Landroid/graphics/Paint;I)V", text)
-        self.assertIn("Lcat/narezany/margyt/Accent;->setTextColor("
+        self.assertIn("Llol/xmusya/chromatok/Accent;->setColor(Landroid/graphics/Paint;I)V", text)
+        self.assertIn("Llol/xmusya/chromatok/Accent;->setTextColor("
                       "Landroid/widget/TextView;I)V", text)
         # a static keeps its shape exactly: no receiver to move
-        self.assertIn("invoke-static {v1}, Lcat/narezany/margyt/Accent;->valueOf(I)"
+        self.assertIn("invoke-static {v1}, Llol/xmusya/chromatok/Accent;->valueOf(I)"
                       "Landroid/content/res/ColorStateList;", text)
         self.assertIn("Lcom/example/Own;->setColor(I)V", text)  # not ours to touch
 
@@ -1040,7 +1040,7 @@ class FeedSpeedLockSourceTest(unittest.TestCase):
             if anchor in other:
                 other = pattern.sub(target, other)
 
-        self.assertIn("Lcat/narezany/margyt/Watermark;->drawBitmap("
+        self.assertIn("Llol/xmusya/chromatok/Watermark;->drawBitmap("
                       "Landroid/graphics/Canvas;Landroid/graphics/Bitmap;FF"
                       "Landroid/graphics/Paint;)V", marked)
         self.assertIn("invoke-static {v6, v3, v0, v0, v5}", marked)  # same registers
@@ -1095,7 +1095,7 @@ class FeedSpeedLockSourceTest(unittest.TestCase):
                 marked = pattern.sub(target, marked)
             if anchor in other:
                 other = pattern.sub(target, other)
-        self.assertIn("Lcat/narezany/margyt/Comments;->setOnLongClickListener("
+        self.assertIn("Llol/xmusya/chromatok/Comments;->setOnLongClickListener("
                       "Landroid/view/View;Landroid/view/View$OnLongClickListener;)V", marked)
         self.assertEqual(other, call)
 
@@ -1116,7 +1116,7 @@ class FeedSpeedLockSourceTest(unittest.TestCase):
                 "    invoke-virtual {v0, v1}, Lcom/example/Own;->getColor(I)I\n")
         for _label, pattern, target in dexpatch.accent_rules():
             text = pattern.sub(target, text)
-        self.assertIn("invoke-static {v0, v1}, Lcat/narezany/margyt/Accent;->"
+        self.assertIn("invoke-static {v0, v1}, Llol/xmusya/chromatok/Accent;->"
                       "getColor(Landroid/content/res/Resources;I)I", text)
         self.assertIn("Lcom/example/Own;->getColor(I)I", text)  # someone else's method
 
@@ -1194,7 +1194,7 @@ class PaletteTest(unittest.TestCase):
 
     def test_the_java_side_was_given_the_same_numbers(self):
         """Two implementations of one formula, and a seam if they disagree."""
-        source = os.path.join(ROOT, "inject", "java", "cat", "narezany", "margyt",
+        source = os.path.join(ROOT, "inject", "java", "lol", "xmusya", "chromatok",
                               "Palette.java")
         with open(source, encoding="utf-8") as handle:
             java = handle.read()
@@ -1207,7 +1207,7 @@ class TheIconsKeepTheirPlaces(unittest.TestCase):
     """A launcher alias is named by its place in the list, so places are kept.
 
     Somebody who picked an icon has a component name saved on their phone,
-    `cat.narezany.margyt.Icon<index>`. Insert an icon in the middle and that
+    `lol.xmusya.chromatok.Icon<index>`. Insert an icon in the middle and that
     name means a different picture; remove one and the entry vanishes from the
     home screen. New icons go on the end, and this says so out loud.
     """
@@ -1224,7 +1224,7 @@ class TheIconsKeepTheirPlaces(unittest.TestCase):
         self.assertEqual(keys[:len(self.SHIPPED)], self.SHIPPED)
 class DeveloperModeSourceTest(unittest.TestCase):
     def _read(self, name):
-        path = os.path.join(ROOT, "inject", "java", "cat", "narezany", "margyt", name)
+        path = os.path.join(ROOT, "inject", "java", "lol", "xmusya", "chromatok", name)
         with open(path, encoding="utf-8") as handle:
             return handle.read()
 
@@ -1249,7 +1249,7 @@ class DeveloperModeSourceTest(unittest.TestCase):
 
 class ProfileVerificationSourceTest(unittest.TestCase):
     def _read(self, name):
-        path = os.path.join(ROOT, "inject", "java", "cat", "narezany", "margyt", name)
+        path = os.path.join(ROOT, "inject", "java", "lol", "xmusya", "chromatok", name)
         with open(path, encoding="utf-8") as handle:
             return handle.read()
 
@@ -1268,18 +1268,18 @@ if __name__ == "__main__":
 
 class PrerecolouredLikeAnimationTest(unittest.TestCase):
     def test_like_animations_are_cached_and_prewarmed_off_the_ui_thread(self):
-        java = open(os.path.join(ROOT, "inject/java/cat/narezany/margyt/Accent.java"), encoding="utf-8").read()
+        java = open(os.path.join(ROOT, "inject/java/lol/xmusya/chromatok/Accent.java"), encoding="utf-8").read()
         self.assertIn("likeAnimationJson(", java)
         self.assertIn("prewarmLikeAnimations", java)
         self.assertIn("margyt-like-prewarm", java)
-        margy = open(os.path.join(ROOT, "inject/java/cat/narezany/margyt/Margy.java"), encoding="utf-8").read()
+        margy = open(os.path.join(ROOT, "inject/java/lol/xmusya/chromatok/Margy.java"), encoding="utf-8").read()
         self.assertIn("Accent.prewarmLikeAnimations(null)", margy)
 
 
 class PrerecolouredAtBuildTest(unittest.TestCase):
     def test_palette_matches_the_app(self):
         from margyt import prerecolour
-        accent = open(os.path.join(ROOT, "inject/java/cat/narezany/margyt/Accent.java"),
+        accent = open(os.path.join(ROOT, "inject/java/lol/xmusya/chromatok/Accent.java"),
                       encoding="utf-8").read()
         found = re.search(r"PALETTE=\{([^}]*)\}", accent).group(1)
         values = [int(x, 16) for x in re.findall(r"0x([0-9A-Fa-f]{8})", found)]
@@ -1307,7 +1307,7 @@ class PrerecolouredAtBuildTest(unittest.TestCase):
                 self.assertNotIn("FE2C55", done.decode().upper())
                 self.assertNotEqual(body["layers"][0]["ks"]["k"][:3],
                                     [0.99607843, 0.17254902, 0.33333333])
-        java = open(os.path.join(ROOT, "inject/java/cat/narezany/margyt/Accent.java"),
+        java = open(os.path.join(ROOT, "inject/java/lol/xmusya/chromatok/Accent.java"),
                     encoding="utf-8").read()
         self.assertIn('"margyt/rc/"', java)
         self.assertTrue(prerecolour.shipped_path("Like_Heart.json", 0xFF6750A4)
@@ -1316,7 +1316,7 @@ class PrerecolouredAtBuildTest(unittest.TestCase):
 
 class CustomColourReadyTest(unittest.TestCase):
     def test_custom_colour_hearts_never_build_on_the_ui_thread(self):
-        java = open(os.path.join(ROOT, "inject/java/cat/narezany/margyt/Accent.java"),
+        java = open(os.path.join(ROOT, "inject/java/lol/xmusya/chromatok/Accent.java"),
                     encoding="utf-8").read()
         body = java[java.index("public static void setAnimation"):java.index("// Pre-recoloured like animations.")]
         self.assertIn("likeAnimationReady(", body)

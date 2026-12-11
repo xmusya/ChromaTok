@@ -11,7 +11,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 STUBS = dict(HEAD_STUBS)
 STUBS.update({
     'android/R.java': 'package android;public class R{public static class id{public static int mask=99;}}',
-    'cat/narezany/margyt/Design.java': '''package cat.narezany.margyt;final class Design{
+    'lol/xmusya/chromatok/Design.java': '''package lol.xmusya.chromatok;final class Design{
  static int m3Surface(boolean d){return d?0xff121318:0xfffaf9fd;}
  static int m3SurfaceContainer(boolean d){return d?0xff1e1f26:0xffeeedf4;}
  static int m3SurfaceHigh(boolean d){return d?0xff282a32:0xffe8e7ef;}
@@ -29,7 +29,7 @@ STUBS.update({
  static int m3Error(boolean d){return d?0xffffb4ab:0xffba1a1a;}
  static int m3OnError(boolean d){return d?0xff690005:0xffffffff;}
 }''',
-    'cat/narezany/margyt/M3Type.java': 'package cat.narezany.margyt;final class M3Type{static void labelLarge(android.widget.TextView v){v.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP,14);}}',
+    'lol/xmusya/chromatok/M3Type.java': 'package lol.xmusya.chromatok;final class M3Type{static void labelLarge(android.widget.TextView v){v.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP,14);}}',
     'android/os/Build.java': 'package android.os;public class Build{public static class VERSION{public static int SDK_INT=35;}}',
     'android/os/SystemClock.java': 'package android.os;public class SystemClock{public static long uptimeMillis(){return 1000;}}',
     'android/util/Log.java': 'package android.util;public class Log{public static int e(String a,String b,Throwable t){throw new AssertionError(t);}}',
@@ -132,28 +132,28 @@ STUBS.update({
  public ImageView(android.content.Context c){super(c);}public void setImageDrawable(android.graphics.drawable.Drawable d){image=d;}
  public android.graphics.drawable.Drawable getDrawable(){return image;}public void setScaleType(ScaleType s){}public void setColorFilter(int c,android.graphics.PorterDuff.Mode m){}
 }''',
-    'cat/narezany/margyt/Md3.java': '''package cat.narezany.margyt;class Md3{static int page=0xfff2edf7;
+    'lol/xmusya/chromatok/Md3.java': '''package lol.xmusya.chromatok;class Md3{static int page=0xfff2edf7;
  static int behind(android.view.View v){return page;}static int ink(int fill){return NavBar.bright(fill)<.5f?-1:0xff161823;}}
 ''',
-    'cat/narezany/margyt/NavBar.java': '''package cat.narezany.margyt;class NavBar{
+    'lol/xmusya/chromatok/NavBar.java': '''package lol.xmusya.chromatok;class NavBar{
  static float bright(int c){return (((c>>16)&255)*299+((c>>8)&255)*587+(c&255)*114)/255000f;}
  static int mix(int a,int b,float f){int c=0xff000000;for(int shift=0;shift<=16;shift+=8)c|=Math.round(((a>>shift)&255)*(1-f)+((b>>shift)&255)*f)<<shift;return c;}}
 ''',
-    'cat/narezany/margyt/Accent.java': 'package cat.narezany.margyt;class Accent{static int colour(){return 0xff978fc3;}}',
-    'cat/narezany/margyt/Fonts.java': 'package cat.narezany.margyt;class Fonts{static void apply(android.widget.TextView v){}}',
-    'cat/narezany/margyt/Motion.java': 'package cat.narezany.margyt;class Motion{static void press(android.view.View v){v.setBackground(new android.graphics.drawable.RippleDrawable(v.getBackground()));}}',
-    'cat/narezany/margyt/Local.java': 'package cat.narezany.margyt;class Local{static String of(String s){return s;}}',
-    'cat/narezany/margyt/SettingsGlyph.java': 'package cat.narezany.margyt;class SettingsGlyph{static android.graphics.drawable.Drawable make(String s,int c){return new android.graphics.drawable.Drawable();}}',
-    'cat/narezany/margyt/Diary.java': 'package cat.narezany.margyt;class Diary{static void note(String s){throw new AssertionError(s);}static void detail(String s){throw new AssertionError(s);}}',
-    'cat/narezany/margyt/Popup.java': 'package cat.narezany.margyt;class Popup{static String title;static void show(android.view.View v,String t,String b,String k,android.graphics.drawable.Drawable d){title=t;}}',
-    'cat/narezany/margyt/ProfileVerdict.java': 'package cat.narezany.margyt;class ProfileVerdict{static boolean plate(android.view.View v){return v.getTag(42)!=null;}}',
+    'lol/xmusya/chromatok/Accent.java': 'package lol.xmusya.chromatok;class Accent{static int colour(){return 0xff978fc3;}}',
+    'lol/xmusya/chromatok/Fonts.java': 'package lol.xmusya.chromatok;class Fonts{static void apply(android.widget.TextView v){}}',
+    'lol/xmusya/chromatok/Motion.java': 'package lol.xmusya.chromatok;class Motion{static void press(android.view.View v){v.setBackground(new android.graphics.drawable.RippleDrawable(v.getBackground()));}}',
+    'lol/xmusya/chromatok/Local.java': 'package lol.xmusya.chromatok;class Local{static String of(String s){return s;}}',
+    'lol/xmusya/chromatok/SettingsGlyph.java': 'package lol.xmusya.chromatok;class SettingsGlyph{static android.graphics.drawable.Drawable make(String s,int c){return new android.graphics.drawable.Drawable();}}',
+    'lol/xmusya/chromatok/Diary.java': 'package lol.xmusya.chromatok;class Diary{static void note(String s){throw new AssertionError(s);}static void detail(String s){throw new AssertionError(s);}}',
+    'lol/xmusya/chromatok/Popup.java': 'package lol.xmusya.chromatok;class Popup{static String title;static void show(android.view.View v,String t,String b,String k,android.graphics.drawable.Drawable d){title=t;}}',
+    'lol/xmusya/chromatok/ProfileVerdict.java': 'package lol.xmusya.chromatok;class ProfileVerdict{static boolean plate(android.view.View v){return v.getTag(42)!=null;}}',
 })
 for name in ['bio.container.ProfileHeaderBioComponent', 'advancedfeature.assemble.ProfileHeaderAdvancedFeatureComponent']:
     full = 'com.ss.android.ugc.profile.platform.business.header.business.' + name
     package, simple = full.rsplit('.', 1)
     STUBS[full.replace('.', '/') + '.java'] = f'package {package};public class {simple}{{}}'
 
-STUBS['cat/narezany/margyt/Check.java'] = '''package cat.narezany.margyt;
+STUBS['lol/xmusya/chromatok/Check.java'] = '''package lol.xmusya.chromatok;
 import android.view.*;import android.widget.*;import android.graphics.drawable.*;
 public class Check{
  static android.content.Context c=new android.content.Context();
@@ -225,8 +225,8 @@ class ProfileMd3RuntimeTest(unittest.TestCase):
     def test_late_components_native_indices_themes_and_restoration(self):
         sources = dict(STUBS)
         for name in ['ProfileHead', 'ProfileMd3', 'ProfileParts', 'ProfileChips']:
-            sources[f'cat/narezany/margyt/{name}.java'] = (
-                ROOT / f'inject/java/cat/narezany/margyt/{name}.java').read_text()
+            sources[f'lol/xmusya/chromatok/{name}.java'] = (
+                ROOT / f'inject/java/lol/xmusya/chromatok/{name}.java').read_text()
         with tempfile.TemporaryDirectory() as directory:
             files = []
             for name, content in sources.items():
@@ -236,5 +236,5 @@ class ProfileMd3RuntimeTest(unittest.TestCase):
                 files.append(str(path))
             result = subprocess.run(['javac', '-d', directory, *files], capture_output=True, text=True)
             self.assertEqual(0, result.returncode, result.stderr)
-            result = subprocess.run(['java', '-cp', directory, 'cat.narezany.margyt.Check'], capture_output=True, text=True)
+            result = subprocess.run(['java', '-cp', directory, 'lol.xmusya.chromatok.Check'], capture_output=True, text=True)
             self.assertEqual(0, result.returncode, result.stderr)

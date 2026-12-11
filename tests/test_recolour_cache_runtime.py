@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class RecolourCacheRuntime(unittest.TestCase):
     def test_hit_rgb_key_and_six_colour_lru(self):
         sources = {
-            "cat/narezany/margyt/Version.java": 'package cat.narezany.margyt;class Version{static String TIKTOK="47.2.41";}',
+            "lol/xmusya/chromatok/Version.java": 'package lol.xmusya.chromatok;class Version{static String TIKTOK="47.2.41";}',
             "android/content/Context.java": """package android.content;
 import java.io.File; import android.content.pm.PackageManager;
 public class Context { private final File root; public Context(File root){this.root=root;}
@@ -31,14 +31,14 @@ public class Bitmap {public enum CompressFormat{PNG} public boolean isRecycled()
             "android/graphics/BitmapFactory.java": """package android.graphics;
 public class BitmapFactory {public static Bitmap decodeByteArray(byte[] b,int o,int n){return null;}}
 """,
-            "cat/narezany/margyt/Margy.java": """package cat.narezany.margyt;
+            "lol/xmusya/chromatok/Margy.java": """package lol.xmusya.chromatok;
 import android.content.Context; import java.io.File;
 public class Margy {static Context c;static Context context(){return c;} }
 """,
-            "cat/narezany/margyt/RecolourCache.java": (
-                ROOT / "inject/java/cat/narezany/margyt/RecolourCache.java"
+            "lol/xmusya/chromatok/RecolourCache.java": (
+                ROOT / "inject/java/lol/xmusya/chromatok/RecolourCache.java"
             ).read_text(encoding="utf-8"),
-            "cat/narezany/margyt/Test.java": """package cat.narezany.margyt;
+            "lol/xmusya/chromatok/Test.java": """package lol.xmusya.chromatok;
 import java.io.File; import java.nio.charset.StandardCharsets;
 public class Test {
  static void check(boolean yes){if(!yes)throw new AssertionError();}
@@ -80,4 +80,4 @@ public class Test {
             files = [str(path) for path in (root / "src").rglob("*.java")]
             subprocess.run(["javac", "-encoding", "UTF-8", "-d", str(root / "classes"), *files], check=True)
             subprocess.run(["java", "-cp", str(root / "classes"),
-                            "cat.narezany.margyt.Test", str(root / "data")], check=True)
+                            "lol.xmusya.chromatok.Test", str(root / "data")], check=True)

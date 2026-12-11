@@ -9,7 +9,7 @@ from test_profile_md3_runtime import STUBS as PROFILE_STUBS
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 STUBS = dict(PROFILE_STUBS)
-STUBS.pop('cat/narezany/margyt/Check.java')
+STUBS.pop('lol/xmusya/chromatok/Check.java')
 STUBS['android/util/DisplayMetrics.java'] = 'package android.util;public class DisplayMetrics{public float density=1,scaledDensity=1;}'
 STUBS['android/R.java'] = 'package android;public class R{public static class id{public static int mask=99,content=100;}}'
 STUBS['android/graphics/Color.java'] = 'package android.graphics;public class Color{public static int WHITE=-1,TRANSPARENT=0;}'
@@ -49,22 +49,22 @@ public void setMaxWidth(int n){maxwidth=n;maxems=-1;}public int getMaxWidth(){re
 public void setMaxEms(int n){maxems=n;maxwidth=-1;}public int getMaxEms(){return maxems;}
 public void setIncludeFontPadding(boolean n){fontpadding=n;}public boolean getIncludeFontPadding(){return fontpadding;}
 ''')
-STUBS['cat/narezany/margyt/Md3.java'] = '''package cat.narezany.margyt;class Md3{static final String KEY_INBOX="inbox";static boolean on=true;static int page=0xff141218;
+STUBS['lol/xmusya/chromatok/Md3.java'] = '''package lol.xmusya.chromatok;class Md3{static final String KEY_INBOX="inbox";static boolean on=true;static int page=0xff141218;
 static boolean isOn(String s){return on;}static int behind(android.view.View v){return page;}static int ink(int c){return NavBar.bright(c)<.5f?-1:0xff161823;}}'''
-STUBS['cat/narezany/margyt/ProfileLayout.java'] = 'package cat.narezany.margyt;class ProfileLayout{static boolean shown=true;static boolean onScreen(android.view.View v,android.view.View r){return shown&&v.isShown();}}'
-STUBS['cat/narezany/margyt/Popup.java'] = 'package cat.narezany.margyt;class Popup{static void show(android.view.View v,String a,String b,String c,android.graphics.drawable.Drawable d){throw new AssertionError("unexpected fallback");}}'
-STUBS['cat/narezany/margyt/AppearanceColors.java'] = '''package cat.narezany.margyt;class AppearanceColors{
+STUBS['lol/xmusya/chromatok/ProfileLayout.java'] = 'package lol.xmusya.chromatok;class ProfileLayout{static boolean shown=true;static boolean onScreen(android.view.View v,android.view.View r){return shown&&v.isShown();}}'
+STUBS['lol/xmusya/chromatok/Popup.java'] = 'package lol.xmusya.chromatok;class Popup{static void show(android.view.View v,String a,String b,String c,android.graphics.drawable.Drawable d){throw new AssertionError("unexpected fallback");}}'
+STUBS['lol/xmusya/chromatok/AppearanceColors.java'] = '''package lol.xmusya.chromatok;class AppearanceColors{
 static int nickname;static int forView(android.view.View view,int fallback){
  Integer id=android.content.res.Resources.ids.get("user_name");
  return nickname!=0&&view!=null&&id!=null&&view.getId()==id?nickname:fallback;
 }}'''
-STUBS['cat/narezany/margyt/Accent.java'] = '''package cat.narezany.margyt;class Accent{
+STUBS['lol/xmusya/chromatok/Accent.java'] = '''package lol.xmusya.chromatok;class Accent{
 static int colour(){return 0xff978fc3;}static int swap(int c){return c==0xfff13674?colour():c;}}'''
 STUBS['android/view/View.java'] = STUBS['android/view/View.java'].replace(
     'public boolean isAttachedToWindow(){return true;}',
     'public boolean attached=true;public boolean isAttachedToWindow(){return attached;}')
 
-HARNESS = '''package cat.narezany.margyt;
+HARNESS = '''package lol.xmusya.chromatok;
 import android.view.*;import android.widget.*;import android.graphics.drawable.*;
 public class InboxCheck{
 static android.content.Context c=new android.content.Context();static int seq=1000,opens,compose;
@@ -204,8 +204,8 @@ class InboxMd3RuntimeTest(unittest.TestCase):
     @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'JDK required')
     def test_native_rows_lifecycle_counters_actions_and_themes(self):
         sources = dict(STUBS)
-        sources['cat/narezany/margyt/InboxMd3.java'] = (ROOT / 'inject/java/cat/narezany/margyt/InboxMd3.java').read_text()
-        sources['cat/narezany/margyt/InboxCheck.java'] = HARNESS
+        sources['lol/xmusya/chromatok/InboxMd3.java'] = (ROOT / 'inject/java/lol/xmusya/chromatok/InboxMd3.java').read_text()
+        sources['lol/xmusya/chromatok/InboxCheck.java'] = HARNESS
         with tempfile.TemporaryDirectory() as directory:
             paths = []
             for name, content in sources.items():
@@ -215,5 +215,5 @@ class InboxMd3RuntimeTest(unittest.TestCase):
                 paths.append(str(path))
             result = subprocess.run(['javac', '-d', directory, *paths], capture_output=True, text=True)
             self.assertEqual(0, result.returncode, result.stderr)
-            result = subprocess.run(['java', '-cp', directory, 'cat.narezany.margyt.InboxCheck'], capture_output=True, text=True)
+            result = subprocess.run(['java', '-cp', directory, 'lol.xmusya.chromatok.InboxCheck'], capture_output=True, text=True)
             self.assertEqual(0, result.returncode, result.stderr)

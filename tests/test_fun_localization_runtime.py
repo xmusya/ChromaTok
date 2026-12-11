@@ -8,7 +8,7 @@ import tempfile
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-JAVA = ROOT / 'inject/java/cat/narezany/margyt'
+JAVA = ROOT / 'inject/java/lol/xmusya/chromatok'
 
 
 class FunLocalizationRuntimeTest(unittest.TestCase):
@@ -19,7 +19,7 @@ class FunLocalizationRuntimeTest(unittest.TestCase):
             labels.update(re.findall(r'Local\.of\("([^"\n]*)"\)', (JAVA / (name + '.java')).read_text()))
         labels = sorted(label.replace('\\n', '\n') for label in labels if re.search('[А-Яа-яЁё]', label))
         values = ','.join(json.dumps(label, ensure_ascii=False) for label in labels)
-        harness = '''package cat.narezany.margyt;
+        harness = '''package lol.xmusya.chromatok;
 public class Check{
  public static void main(String[] args){
   Text.language=2;
@@ -36,7 +36,7 @@ public class Check{
             paths = []
             for name, content in {
                 'Local.java': (JAVA / 'Local.java').read_text(),
-                'Text.java': 'package cat.narezany.margyt;class Text{static int language;static int language3(){return language;}}',
+                'Text.java': 'package lol.xmusya.chromatok;class Text{static int language;static int language3(){return language;}}',
                 'Check.java': harness,
             }.items():
                 path = pathlib.Path(folder) / name
@@ -44,5 +44,5 @@ public class Check{
                 paths.append(str(path))
             result = subprocess.run(['javac', '-encoding', 'UTF-8', '-d', folder, *paths], capture_output=True, text=True)
             self.assertEqual(0, result.returncode, result.stderr)
-            result = subprocess.run(['java', '-cp', folder, 'cat.narezany.margyt.Check'], capture_output=True, text=True)
+            result = subprocess.run(['java', '-cp', folder, 'lol.xmusya.chromatok.Check'], capture_output=True, text=True)
             self.assertEqual(0, result.returncode, result.stderr)

@@ -21,10 +21,10 @@ class PaletteParity(unittest.TestCase):
             root = Path(temp)
             files = {
                 "android/graphics/Color.java": COLOR,
-                "cat/narezany/margyt/Palette.java": (
-                    ROOT / "inject/java/cat/narezany/margyt/Palette.java"
+                "lol/xmusya/chromatok/Palette.java": (
+                    ROOT / "inject/java/lol/xmusya/chromatok/Palette.java"
                 ).read_text(encoding="utf-8"),
-                "Test.java": """import cat.narezany.margyt.Palette;
+                "Test.java": """import lol.xmusya.chromatok.Palette;
 public class Test {public static void main(String[] a){
 int[] colours={0xFFFE2C55,0x80F343C9,0xFFFF365A,0xFF808080};
 int[] accents={0xFF19B7D4,0xFF7A4BC8,0xFFFFA726,0xFF14D081};

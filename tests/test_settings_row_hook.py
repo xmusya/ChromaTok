@@ -41,10 +41,10 @@ class SettingsRowHookTests(unittest.TestCase):
             self.assertTrue(patched.startswith(ROWS[:ROWS.index(".method public static final LIZIZ()V")].rstrip("\n")))
             copy = patched[patched.index("final margyt(LX/0MUl;ZZLX/0Lx7;I)V"):]
             copy = copy[:copy.index(".end method")]
-            self.assertIn("invoke-static {}, Lcat/narezany/margyt/SettingsCell;->title()Ljava/lang/String;\n\n"
+            self.assertIn("invoke-static {}, Llol/xmusya/chromatok/SettingsCell;->title()Ljava/lang/String;\n\n"
                           "    move-result-object v11", copy)
             self.assertIn("sget-object v0, LX/0LMt;->o:LX/0LPz;", copy)
-            self.assertIn("invoke-static {v5, v4, v3, v2}, Lcat/narezany/margyt/SettingsCell;->again"
+            self.assertIn("invoke-static {v5, v4, v3, v2}, Llol/xmusya/chromatok/SettingsCell;->again"
                           "(Ljava/lang/Object;ZZI)Ljava/lang/Object;\n\n    move-result-object v0\n\n"
                           "    check-cast v0, Lkotlin/jvm/functions/Function2;\n\n"
                           "    iput-object v0, v1, LX/0MXC;->LIZLLL:Lkotlin/jvm/functions/Function2;", copy)
@@ -54,7 +54,7 @@ class SettingsRowHookTests(unittest.TestCase):
             with open(group, encoding="utf-8") as handle:
                 patched_group = handle.read()
             # asked just before the first row, and what the row was told is put back after it
-            self.assertIn("    move v1, v9\n\n    invoke-static {v9, v6}, Lcat/narezany/margyt/SettingsCell;->draw"
+            self.assertIn("    move v1, v9\n\n    invoke-static {v9, v6}, Llol/xmusya/chromatok/SettingsCell;->draw"
                           "(ZLjava/lang/Object;)Z\n\n    move-result v9\n\n" + dexpatch.SETTINGS_FIRST_ROW
                           + "\n    move v9, v1\n", patched_group)
             # a second pass finds it done and says so, rather than doing it again

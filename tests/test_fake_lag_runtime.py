@@ -79,15 +79,15 @@ STUBS = {
  public enum ScaleType{FIT_XY}public android.graphics.Bitmap bitmap;public ImageView(android.content.Context c){super(c);}
  public void setScaleType(ScaleType s){}public void setImageBitmap(android.graphics.Bitmap b){bitmap=b;}
  public void setImageDrawable(android.graphics.drawable.Drawable d){bitmap=null;}}''',
-    'cat/narezany/margyt/Margy.java': 'package cat.narezany.margyt;class Margy{static String PREFS="prefs";}',
-    'cat/narezany/margyt/Watch.java': 'package cat.narezany.margyt;class Watch{static android.app.Activity current;static android.app.Activity here(){return current;}}',
-    'cat/narezany/margyt/SettingsActivity.java': 'package cat.narezany.margyt;class SettingsActivity extends android.app.Activity{}',
-    'cat/narezany/margyt/Diary.java': 'package cat.narezany.margyt;class Diary{static void note(String s){throw new AssertionError(s);}}',
-    'cat/narezany/margyt/NavBar.java': 'package cat.narezany.margyt;class NavBar{static float bright(int c){return 0;}}',
-    'cat/narezany/margyt/Md3.java': 'package cat.narezany.margyt;class Md3{static int behind(android.view.View v){return 0;}}',
-    'cat/narezany/margyt/Text.java': '''package cat.narezany.margyt;class Text{static String LAG_TITLE="Not responding",LAG_QUESTION="Close?",
+    'lol/xmusya/chromatok/Margy.java': 'package lol.xmusya.chromatok;class Margy{static String PREFS="prefs";}',
+    'lol/xmusya/chromatok/Watch.java': 'package lol.xmusya.chromatok;class Watch{static android.app.Activity current;static android.app.Activity here(){return current;}}',
+    'lol/xmusya/chromatok/SettingsActivity.java': 'package lol.xmusya.chromatok;class SettingsActivity extends android.app.Activity{}',
+    'lol/xmusya/chromatok/Diary.java': 'package lol.xmusya.chromatok;class Diary{static void note(String s){throw new AssertionError(s);}}',
+    'lol/xmusya/chromatok/NavBar.java': 'package lol.xmusya.chromatok;class NavBar{static float bright(int c){return 0;}}',
+    'lol/xmusya/chromatok/Md3.java': 'package lol.xmusya.chromatok;class Md3{static int behind(android.view.View v){return 0;}}',
+    'lol/xmusya/chromatok/Text.java': '''package lol.xmusya.chromatok;class Text{static String LAG_TITLE="Not responding",LAG_QUESTION="Close?",
  LAG_CLOSE="Close",LAG_WAIT="Wait",LAG_FIX="Fix";}''',
-    'cat/narezany/margyt/Check.java': '''package cat.narezany.margyt;
+    'lol/xmusya/chromatok/Check.java': '''package lol.xmusya.chromatok;
 import android.app.*;import android.os.Handler;import android.graphics.Bitmap;import android.view.*;import android.widget.*;
 public class Check{
  static void ck(boolean b,String reason){if(!b)throw new AssertionError(reason);}
@@ -135,8 +135,8 @@ class FakeLagRuntimeTest(unittest.TestCase):
     @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'JDK required')
     def test_choices_lifecycle_and_late_copy(self):
         sources = dict(STUBS)
-        sources['cat/narezany/margyt/FakeLag.java'] = (
-            ROOT / 'inject/java/cat/narezany/margyt/FakeLag.java').read_text()
+        sources['lol/xmusya/chromatok/FakeLag.java'] = (
+            ROOT / 'inject/java/lol/xmusya/chromatok/FakeLag.java').read_text()
         with tempfile.TemporaryDirectory() as directory:
             files = []
             for name, content in sources.items():
@@ -146,5 +146,5 @@ class FakeLagRuntimeTest(unittest.TestCase):
                 files.append(str(path))
             result = subprocess.run(['javac', '-d', directory, *files], capture_output=True, text=True)
             self.assertEqual(0, result.returncode, result.stderr)
-            result = subprocess.run(['java', '-cp', directory, 'cat.narezany.margyt.Check'], capture_output=True, text=True)
+            result = subprocess.run(['java', '-cp', directory, 'lol.xmusya.chromatok.Check'], capture_output=True, text=True)
             self.assertEqual(0, result.returncode, result.stderr)

@@ -45,5 +45,5 @@ STUBS = {
  public void finish(){if(active.remove(this)&&listener!=null)listener.onAnimationEnd(this);}public void cancel(){finish();}}''',
     'android/view/animation/AccelerateDecelerateInterpolator.java': 'package android.view.animation;public class AccelerateDecelerateInterpolator{}',
     'android/view/animation/OvershootInterpolator.java': 'package android.view.animation;public class OvershootInterpolator{public OvershootInterpolator(float f){}}',
-    'cat/narezany/margyt/FeedRail.java': 'package cat.narezany.margyt;class FeedRail{static android.view.View like;static android.view.View likeOnScreen(){return like;}}',
+    'lol/xmusya/chromatok/FeedRail.java': 'package lol.xmusya.chromatok;class FeedRail{static android.view.View like;static android.view.View likeOnScreen(){return like;}}',
 }
