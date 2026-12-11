@@ -53,6 +53,11 @@ final class SimpleFeed {
         if (!value) restore();
     }
 
+    static void reloadSettings() {
+        on = null;
+        if (!isOn()) restore();
+    }
+
     /** Watch the main screen's layouts; called as each screen comes up. */
     static void attach(Activity activity) {
         if (activity == null || !activity.getClass().getName().equals("com.ss.android.ugc.aweme.main.MainActivity")) return;

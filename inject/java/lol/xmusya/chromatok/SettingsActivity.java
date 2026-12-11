@@ -1424,11 +1424,20 @@ public class SettingsActivity extends Activity {
 
         column.addView(section(Text.BACKUP));
         LinearLayout backup = card();
+        backup.addView(actionRow("palette", Text.BACKUP_PRESETS, Text.BACKUP_PRESETS_NOTE,
+                this::showPresets));
+        backup.addView(line());
         backup.addView(actionRow("upload", Text.BACKUP_EXPORT, Text.BACKUP_EXPORT_NOTE,
                 this::createBackup));
         backup.addView(line());
         backup.addView(actionRow("download", Text.BACKUP_IMPORT, Text.BACKUP_IMPORT_NOTE,
                 this::pickBackup));
+        backup.addView(line());
+        backup.addView(actionRow("share", Text.BACKUP_CLIP_EXPORT, Text.BACKUP_CLIP_EXPORT_NOTE,
+                this::copyBackup));
+        backup.addView(line());
+        backup.addView(actionRow("article", Text.BACKUP_CLIP_IMPORT, Text.BACKUP_CLIP_IMPORT_NOTE,
+                this::pasteBackup));
         backup.addView(line());
         backup.addView(actionRow("restore", Text.BACKUP_RESET, Text.BACKUP_RESET_NOTE,
                 this::pickResetGroup));
@@ -3485,25 +3494,130 @@ public class SettingsActivity extends Activity {
         Net.away("backup", () -> {
             final Backup.Review review = Backup.review(this, source);
             if (review.fits()) Screen.progressDone(); else Screen.progressGone();
-            runOnUiThread(() -> {
-                if (!review.fits()) {
-                    Screen.say(Text.BACKUP_FAILED);
-                    return;
-                }
-                new ModDialog.Builder(this, skin)
-                        .setTitle(Text.BACKUP_IMPORT)
-                        .setMessage(Text.backupPreview(review.count()))
-                        .setNegativeButton(Text.CANCEL, null)
-                        .setPositiveButton(Text.BACKUP_APPLY, (dialog, which) -> {
-                            if (Backup.apply(this, review)) {
-                                markChanged();
-                                rebuild();
-                                Screen.say(Text.BACKUP_DONE);
-                            } else Screen.say(Text.BACKUP_FAILED);
-                        })
-                        .show();
-            });
+            runOnUiThread(() -> showBackupReview(review));
         });
+    }
+
+    private void showBackupReview(final Backup.Review review) {
+        if (review == null || !review.fits()) {
+            Screen.say(Text.BACKUP_FAILED);
+            return;
+        }
+        new ModDialog.Builder(this, skin)
+                .setTitle(Text.BACKUP_IMPORT)
+                .setMessage(Text.backupPreview(review.count()))
+                .setNegativeButton(Text.CANCEL, null)
+                .setPositiveButton(Text.BACKUP_APPLY, (dialog, which) -> {
+                    if (Backup.apply(this, review)) {
+                        applySettingsVisualRefresh();
+                        Screen.say(Text.BACKUP_DONE);
+                    } else Screen.say(Text.BACKUP_FAILED);
+                })
+                .show();
+    }
+
+    private void applySettingsVisualRefresh() {
+        markChanged();
+        Themes.repaintVisible();
+        Accent.refreshLikeViews();
+        rebuild();
+    }
+
+    private void copyBackup() {
+        try {
+            String json = Backup.exportText(this);
+            ClipboardManager clip = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+            if (json == null || clip == null) {
+                Screen.say(Text.BACKUP_FAILED);
+                return;
+            }
+            clip.setPrimaryClip(android.content.ClipData.newPlainText(Text.BACKUP, json));
+            Toast.makeText(this, Text.COPIED, Toast.LENGTH_SHORT).show();
+        } catch (Throwable error) {
+            Screen.say(Text.BACKUP_FAILED);
+        }
+    }
+
+    private void pasteBackup() {
+        try {
+            ClipboardManager clip = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+            android.content.ClipData data = clip == null ? null : clip.getPrimaryClip();
+            CharSequence text = data == null || data.getItemCount() == 0
+                    ? null : data.getItemAt(0).coerceToText(this);
+            if (text == null || text.toString().trim().isEmpty()) {
+                Screen.say(Text.BACKUP_CLIP_EMPTY);
+                return;
+            }
+            showBackupReview(Backup.reviewText(this, text.toString()));
+        } catch (Throwable error) {
+            Screen.say(Text.BACKUP_FAILED);
+        }
+    }
+
+    private void showPresets() {
+        java.util.List<Backup.Preset> presets = Backup.listPresets(this);
+        Panel panel = Panel.with(this, skin, Text.BACKUP_PRESETS);
+        panel.section(null);
+        for (final Backup.Preset preset : presets) {
+            panel.item("palette", preset.name, Text.presetNote(preset.count(), preset.builtIn), () -> {
+                if (preset.builtIn) applyPresetNow(preset);
+                else showSavedPresetActions(preset);
+            });
+        }
+        panel.primary(Text.BACKUP_PRESET_SAVE, this::askSavePreset);
+        panel.quiet(Text.CLOSE, null);
+        panel.show();
+    }
+
+    private void applyPresetNow(final Backup.Preset preset) {
+        if (Backup.applyPreset(this, preset)) {
+            applySettingsVisualRefresh();
+            Screen.say(Text.BACKUP_DONE);
+        } else {
+            Screen.say(Text.BACKUP_FAILED);
+        }
+    }
+
+    private void showSavedPresetActions(final Backup.Preset preset) {
+        Panel.with(this, skin, preset.name)
+                .text(Text.presetNote(preset.count(), false))
+                .primary(Text.BACKUP_APPLY, () -> applyPresetNow(preset))
+                .danger("block", Text.BACKUP_PRESET_DELETE, null, () -> {
+                    if (Backup.deletePreset(this, preset.id)) {
+                        Screen.say(Text.BACKUP_DONE);
+                    }
+                    showPresets();
+                })
+                .quiet(Text.CLOSE, null)
+                .show();
+    }
+
+    private void askSavePreset() {
+        final EditText input = new EditText(this);
+        input.setSingleLine(true);
+        input.setHint(Text.BACKUP_PRESET_HINT);
+        input.setHintTextColor(skin.muted());
+        input.setTextColor(skin.text);
+        input.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        input.setBackgroundColor(Color.TRANSPARENT);
+        LinearLayout box = new LinearLayout(this);
+        box.setPadding(dp(4), dp(4), dp(4), dp(4));
+        box.addView(input, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        new ModDialog.Builder(this, skin)
+                .setTitle(Text.BACKUP_PRESET_SAVE)
+                .setView(box)
+                .setNegativeButton(Text.CANCEL, null)
+                .setPositiveButton(Text.BACKUP_APPLY, (dialog, which) -> {
+                    Backup.Preset saved = Backup.savePreset(this, input.getText().toString());
+                    if (saved != null) {
+                        Screen.say(Text.SAVED);
+                        showPresets();
+                    } else {
+                        Screen.say(Text.BACKUP_FAILED);
+                    }
+                })
+                .show();
     }
 
     private void pickResetGroup() {
@@ -3529,8 +3643,7 @@ public class SettingsActivity extends Activity {
                 .setNegativeButton(Text.CANCEL, null)
                 .setPositiveButton(Text.BACKUP_APPLY, (dialog, which) -> {
                     Backup.reset(this, group);
-                    markChanged();
-                    rebuild();
+                    applySettingsVisualRefresh();
                 })
                 .show();
     }
