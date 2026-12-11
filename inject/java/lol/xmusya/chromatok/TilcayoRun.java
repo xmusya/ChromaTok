@@ -18,8 +18,10 @@ import android.widget.FrameLayout;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 /**
@@ -45,15 +47,28 @@ final class TilcayoRun {
 
     static final String KEY = "fun_tilcayo_run";
     static final String SKIN_KEY = "fun_tilcayo_skin";
+    /** Every skin allowed to run at once, comma-joined; absent means the one old skin above. */
+    static final String SKINS_KEY = "fun_tilcayo_skins";
+    static final String COUNT_KEY = "fun_tilcayo_count";
+    static final String SPEED_KEY = "fun_tilcayo_speed";
+    static final String KISS_KEY = "fun_tilcayo_kiss";
+    static final String SAY_KEY = "fun_tilcayo_say";
+    static final String MSG_PURR_KEY = "fun_tilcayo_msg_purr";
+    static final String MSG_NOM_KEY = "fun_tilcayo_msg_nom";
+    static final String MSG_HEHE_KEY = "fun_tilcayo_msg_hehe";
+    static final String MSG_WHEE_KEY = "fun_tilcayo_msg_whee";
+    static final String MSG_DRAG_KEY = "fun_tilcayo_msg_drag";
+    static final String MSG_MISS_KEY = "fun_tilcayo_msg_miss";
     /** The skins (assets/make_tilcayo_skins.py), all by narezany; gold only for those who supported ChromaTok. */
-    static final String[] SKINS = {"classic", "alien", "gold", "crown", "anime", "taco", "watermelon", "sausage", "santa", "rapper", "snow"};
+    static final String[] SKINS = {"classic", "alien", "gold", "crown", "anime", "taco", "watermelon", "sausage", "santa", "rapper", "snow", "musya", "kuzya"};
     /** Who made each skin, "" for nobody in particular; shown under it in the settings. */
-    static final String[] AUTHORS = {"narezany", "narezany", "narezany", "narezany", "квукато^^", "alowka812", "", "Losos", "sh_krytoi", "Рэп", "k1chigey"};
+    static final String[] AUTHORS = {"narezany", "narezany", "narezany", "narezany", "квукато^^", "alowka812", "", "Losos", "sh_krytoi", "Рэп", "k1chigey", "xmusya", "Sander"};
     /** Where the cheeks are in each picture, as parts of its width (left, right) and height. */
     private static final float[][] CHEEKS = {
             {0.69f, 0.955f, 0.585f}, {0.69f, 0.955f, 0.585f}, {0.69f, 0.955f, 0.585f}, {0.69f, 0.955f, 0.585f},
             {0.64f, 0.90f, 0.56f}, {0.67f, 0.92f, 0.59f}, {0.58f, 0.80f, 0.55f}, {0.62f, 0.82f, 0.54f},
-            {0.63f, 0.88f, 0.52f}, {0.56f, 0.80f, 0.50f}, {0.62f, 0.86f, 0.56f}};
+            {0.63f, 0.88f, 0.52f}, {0.56f, 0.80f, 0.50f}, {0.62f, 0.86f, 0.56f},
+            {0.69f, 0.955f, 0.585f}, {0.69f, 0.955f, 0.585f}};
 
     static final String CUSTOM = "custom";
 
@@ -98,8 +113,9 @@ final class TilcayoRun {
         }
     }
 
-    static float[] cheeks() {
-        String worn = spriteSkin;
+    static float[] cheeks() { return cheeks(spriteSkin); }
+
+    static float[] cheeks(String worn) {
         if (CUSTOM.equals(worn)) return null;
         for (int i = 0; i < SKINS.length; i++) if (SKINS[i].equals(worn)) return CHEEKS[i];
         return CHEEKS[0];
@@ -162,19 +178,147 @@ final class TilcayoRun {
         }
     }
 
-    /** The skin it wears: the one chosen, unless it is gold and the account isn't a supporter's. */
-    static String skin(Context context) {
-        SharedPreferences prefs = prefs(context);
-        String chosen = prefs == null ? SKINS[0] : prefs.getString(SKIN_KEY, SKINS[0]);
-        if (GOLD.equals(chosen) && !Mine.holds(Tester.SUPPORTER)) return SKINS[0];
-        if (CUSTOM.equals(chosen) && hasCustom(context)) return CUSTOM;
-        for (String one : SKINS) if (one.equals(chosen)) return one;
-        return SKINS[0];
+    private static boolean allowedSkin(Context context, String skin) {
+        if (CUSTOM.equals(skin)) return hasCustom(context);
+        if (GOLD.equals(skin)) return Mine.holds(Tester.SUPPORTER);
+        for (String one : SKINS) if (one.equals(skin)) return true;
+        return false;
     }
 
-    static void setSkin(Context context, String skin) {
+    /**
+     * Every skin allowed to be on screen together. The old single choice is
+     * still honoured when the list has never been written, and gold falls
+     * back to the classic for anybody who is not a supporter.
+     */
+    static List<String> chosenSkins(Context context) {
+        List<String> out = new ArrayList<>();
         SharedPreferences prefs = prefs(context);
-        if (prefs != null) prefs.edit().putString(SKIN_KEY, skin).apply();
+        if (prefs != null) {
+            String saved = prefs.getString(SKINS_KEY, null);
+            if (saved != null) {
+                for (String one : saved.split(",")) {
+                    String skin = one.trim();
+                    if (skin.length() > 0 && allowedSkin(context, skin) && !out.contains(skin)) out.add(skin);
+                }
+            }
+            if (out.isEmpty()) {
+                String legacy = prefs.getString(SKIN_KEY, SKINS[0]);
+                if (allowedSkin(context, legacy)) out.add(legacy);
+            }
+        }
+        if (out.isEmpty()) out.add(SKINS[0]);
+        return out;
+    }
+
+    /** The first chosen skin: what one-picture places (the settings cat, thanks) wear. */
+    static String skin(Context context) {
+        return chosenSkins(context).get(0);
+    }
+
+    static void setChosenSkins(Context context, List<String> skins) {
+        List<String> clean = new ArrayList<>();
+        for (String one : skins) {
+            if (one != null && allowedSkin(context, one) && !clean.contains(one)) clean.add(one);
+        }
+        if (clean.isEmpty()) clean.add(SKINS[0]);
+        SharedPreferences prefs = prefs(context);
+        if (prefs != null) {
+            StringBuilder joined = new StringBuilder();
+            for (int i = 0; i < clean.size(); i++) {
+                if (i > 0) joined.append(',');
+                joined.append(clean.get(i));
+            }
+            prefs.edit().putString(SKINS_KEY, joined.toString()).putString(SKIN_KEY, clean.get(0)).apply();
+        }
+    }
+
+    /** One skin only, as before: a freshly picked own picture, and old callers. */
+    static void setSkin(Context context, String skin) {
+        List<String> one = new ArrayList<>();
+        one.add(skin);
+        setChosenSkins(context, one);
+    }
+
+    /** Tap a skin in the settings: in, or back out -- but never leave the runway empty. */
+    static void toggleSkin(Context context, String skin) {
+        if (!allowedSkin(context, skin)) return;
+        List<String> chosen = chosenSkins(context);
+        if (chosen.contains(skin)) {
+            if (chosen.size() > 1) chosen.remove(skin);
+        } else {
+            chosen.add(skin);
+        }
+        setChosenSkins(context, chosen);
+    }
+
+    static int count(Context context) {
+        SharedPreferences prefs = prefs(context);
+        int value = prefs == null ? 3 : prefs.getInt(COUNT_KEY, 3);
+        return Math.max(1, Math.min(8, value));
+    }
+
+    static void setCount(Context context, int value) {
+        SharedPreferences prefs = prefs(context);
+        if (prefs != null) prefs.edit().putInt(COUNT_KEY, Math.max(1, Math.min(8, value))).apply();
+    }
+
+    /** Running speed as a percentage of the cats' own pace. */
+    static int speed(Context context) {
+        SharedPreferences prefs = prefs(context);
+        int value = prefs == null ? 100 : prefs.getInt(SPEED_KEY, 100);
+        return Math.max(25, Math.min(300, value));
+    }
+
+    static float speedFactor(Context context) { return speed(context) / 100f; }
+
+    static void setSpeed(Context context, int value) {
+        SharedPreferences prefs = prefs(context);
+        if (prefs != null) prefs.edit().putInt(SPEED_KEY, Math.max(25, Math.min(300, value))).apply();
+    }
+
+    /** How often two cats that meet kiss instead of hug, in percent. */
+    static int kissChance(Context context) {
+        SharedPreferences prefs = prefs(context);
+        int value = prefs == null ? 50 : prefs.getInt(KISS_KEY, 50);
+        return Math.max(0, Math.min(100, value));
+    }
+
+    static void setKissChance(Context context, int value) {
+        SharedPreferences prefs = prefs(context);
+        if (prefs != null) prefs.edit().putInt(KISS_KEY, Math.max(0, Math.min(100, value))).apply();
+    }
+
+    static boolean messagesOn(Context context) {
+        SharedPreferences prefs = prefs(context);
+        return prefs == null || prefs.getBoolean(SAY_KEY, true);
+    }
+
+    static void setMessagesOn(Context context, boolean on) {
+        SharedPreferences prefs = prefs(context);
+        if (prefs != null) prefs.edit().putBoolean(SAY_KEY, on).apply();
+    }
+
+    /** A word for one moment; an emptied field means that moment stays quiet. */
+    static String message(Context context, String key, String fallback) {
+        SharedPreferences prefs = prefs(context);
+        if (prefs == null || !prefs.contains(key)) return fallback;
+        String value = prefs.getString(key, fallback);
+        return value == null ? "" : value;
+    }
+
+    static void setMessage(Context context, String key, String value) {
+        SharedPreferences prefs = prefs(context);
+        if (prefs == null) return;
+        String clean = value == null ? "" : value.trim();
+        if (clean.length() > 32) clean = clean.substring(0, 32);
+        prefs.edit().putString(key, clean).apply();
+    }
+
+    static void resetMessages(Context context) {
+        SharedPreferences prefs = prefs(context);
+        if (prefs == null) return;
+        prefs.edit().remove(MSG_PURR_KEY).remove(MSG_NOM_KEY).remove(MSG_HEHE_KEY)
+                .remove(MSG_WHEE_KEY).remove(MSG_DRAG_KEY).remove(MSG_MISS_KEY).apply();
     }
 
     private static volatile String spriteSkin;
@@ -209,6 +353,7 @@ final class TilcayoRun {
 
     private static final class Cat {
         final float h, speed;
+        String skin;
         float x, phase, air = -1f, airDur, airH, rest, tx, lean, sx = 1f, sy = 1f, lifted, sceneRot;
         int dir;
         boolean spin, busy, still;
@@ -221,10 +366,11 @@ final class TilcayoRun {
         String say;
         float sayLeft;
 
-        Cat(float h, int dir, float speed, Random random) {
+        Cat(float h, int dir, float speed, Random random, String skin) {
             this.h = h;
             this.dir = dir;
             this.speed = speed;
+            this.skin = skin;
             phase = random.nextFloat();
         }
 
@@ -264,9 +410,13 @@ final class TilcayoRun {
      */
     static final class Runway extends View {
         private final boolean overTikTok;
-        private Bitmap picture;
-        private final float dp1, amp, wave;
-        private float aspect;
+        private final Map<String, Bitmap> pictures = new HashMap<>();
+        private final float dp1, amp, wave, catScale;
+        private float aspect = 1f;
+        private float speedFactor = 1f;
+        private int kissChance = 50;
+        private String skinsSignature = "";
+        private long lastSync;
         private final Random random = new Random();
         private final List<Cat> cats = new ArrayList<>();
         private final ArrayList<Part> parts = new ArrayList<>();
@@ -298,15 +448,13 @@ final class TilcayoRun {
         Runway(Context context, boolean overTikTok) {
             super(context);
             this.overTikTok = overTikTok;
-            picture = sprite(context);
-            aspect = picture == null ? 1f : picture.getWidth() / (float) picture.getHeight();
             dp1 = context.getResources().getDisplayMetrics().density;
             amp = dp1 * 7;
             wave = dp1 * 150;
-            float scale = overTikTok ? 1f : 0.8f;
-            cats.add(new Cat(dp1 * 54 * scale, 1, dp1 * 70, random));
-            cats.add(new Cat(dp1 * 42 * scale, -1, dp1 * 104, random));
-            cats.add(new Cat(dp1 * 34 * scale, 1, dp1 * 58, random));
+            catScale = overTikTok ? 1f : 0.8f;
+            speedFactor = TilcayoRun.speedFactor(context);
+            kissChance = TilcayoRun.kissChance(context);
+            for (int i = 0; i < TilcayoRun.count(context); i++) addCat(i);
             int accent = Accent.colour();
             sparks = new int[]{accent, 0xFFFF7EB6, 0xFFFFC857, 0xFF8B7CFF, 0xFFFFFFFF};
             groundPaint.setStyle(Paint.Style.STROKE);
@@ -336,6 +484,62 @@ final class TilcayoRun {
             setFocusable(false);
             setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
             setWillNotDraw(false);
+        }
+
+        private Bitmap bitmapFor(String skin) {
+            if (pictures.containsKey(skin)) return pictures.get(skin);
+            Bitmap bitmap = TilcayoRun.picture(getContext(), skin);
+            if (bitmap == null && !SKINS[0].equals(skin)) bitmap = TilcayoRun.picture(getContext(), SKINS[0]);
+            pictures.put(skin, bitmap);
+            return bitmap;
+        }
+
+        private float aspectOf(Cat cat) {
+            Bitmap bitmap = bitmapFor(cat.skin);
+            return bitmap == null || bitmap.getHeight() == 0 ? aspect : bitmap.getWidth() / (float) bitmap.getHeight();
+        }
+
+        private void addCat(int index) {
+            float[] heights = {54f, 42f, 34f, 46f, 38f, 50f, 36f, 44f};
+            float[] speeds = {70f, 104f, 58f, 86f, 64f, 96f, 74f, 82f};
+            int slot = Math.min(index, heights.length - 1);
+            List<String> chosen = TilcayoRun.chosenSkins(getContext());
+            Cat cat = new Cat(dp1 * heights[slot] * catScale, index % 2 == 0 ? 1 : -1,
+                    dp1 * speeds[slot], random, chosen.get(index % chosen.size()));
+            cat.x = getWidth() > 0 ? getWidth() * (0.15f + 0.6f * random.nextFloat()) : dp1 * (80 + index * 70);
+            cats.add(cat);
+        }
+
+        /** The settings are live: count, pace, kiss chance and the mix of skins follow them. */
+        private void syncSettings() {
+            Context context = getContext();
+            speedFactor = TilcayoRun.speedFactor(context);
+            kissChance = TilcayoRun.kissChance(context);
+            List<String> chosen = TilcayoRun.chosenSkins(context);
+            StringBuilder signature = new StringBuilder();
+            for (int i = 0; i < chosen.size(); i++) {
+                if (i > 0) signature.append(',');
+                signature.append(chosen.get(i));
+            }
+            if (!signature.toString().equals(skinsSignature)) {
+                skinsSignature = signature.toString();
+                for (int i = 0; i < cats.size(); i++) cats.get(i).skin = chosen.get(i % chosen.size());
+            }
+            int wanted = TilcayoRun.count(context);
+            while (cats.size() < wanted) addCat(cats.size());
+            while (cats.size() > wanted) {
+                int remove = -1;
+                for (int i = cats.size() - 1; i >= 0; i--) {
+                    Cat cat = cats.get(i);
+                    if (cat == grabbed || cat.busy || cat.free()) continue;
+                    if (scene != null && scene.has(cat)) continue;
+                    boolean feeding = false;
+                    for (Treat treat : treats) if (treat.to == cat) feeding = true;
+                    if (!feeding) { remove = i; break; }
+                }
+                if (remove < 0) break;
+                cats.remove(remove);
+            }
         }
 
         @Override protected void onSizeChanged(int w, int h, int oldw, int oldh) {
@@ -388,7 +592,7 @@ final class TilcayoRun {
             Cat found = null;
             // the one drawn last is on top: the biggest
             for (Cat cat : order) {
-                float halfW = cat.h * aspect / 2f + dp1 * 10, halfH = cat.h / 2f + dp1 * 10;
+                float halfW = cat.h * aspectOf(cat) / 2f + dp1 * 10, halfH = cat.h / 2f + dp1 * 10;
                 if (Math.abs(x - cat.x) <= halfW && Math.abs(y - centreY(cat)) <= halfH) found = cat;
             }
             return found;
@@ -440,14 +644,15 @@ final class TilcayoRun {
                 cat.held = true;
                 cat.flying = false;
                 cat.angle = 0f;
-                say(cat, "!", 0.6f);
+                say(cat, word(MSG_DRAG_KEY, "!"), 0.6f);
             }
             if (dragging) {
                 float dt = Math.max(1, now - lastAt) / 1000f;
                 // the speed the finger has at the end is the throw
                 velX = velX * 0.5f + (x - lastX) / dt * 0.5f;
                 velY = velY * 0.5f + (y - lastY) / dt * 0.5f;
-                cat.x = Math.max(cat.h * aspect / 2f, Math.min(getWidth() - cat.h * aspect / 2f, x));
+                float halfW = cat.h * aspectOf(cat) / 2f;
+                cat.x = Math.max(halfW, Math.min(getWidth() - halfW, x));
                 cat.fy = Math.max(cat.h / 2f, Math.min(groundY(cat.x) - cat.h / 2f, y));
             }
             lastX = x;
@@ -466,12 +671,12 @@ final class TilcayoRun {
                 cat.vx = Math.max(-most, Math.min(most, velX));
                 cat.vy = Math.max(-most, Math.min(most, velY));
                 cat.turn = cat.vx * 0.35f / dp1;
-                if (Math.hypot(cat.vx, cat.vy) > dp1 * 500) say(cat, Text.TILCAYO_WHEE, 1.1f);
+                if (Math.hypot(cat.vx, cat.vy) > dp1 * 500) say(cat, word(MSG_WHEE_KEY, Text.TILCAYO_WHEE), 1.1f);
                 return;
             }
             cat.busy = false;
             if (stroking) {
-                say(cat, Text.TILCAYO_PURR, 1.2f);
+                say(cat, word(MSG_PURR_KEY, Text.TILCAYO_PURR), 1.2f);
                 return;
             }
             // a tap: petted; two quick ones: fed; a lot of them: tickled
@@ -482,14 +687,14 @@ final class TilcayoRun {
             if (taps >= 4) {
                 cat.laugh = 2.2f;
                 cat.blush = Math.min(1f, cat.blush + 0.5f);
-                say(cat, Text.TILCAYO_HEHE, 1.6f);
+                say(cat, word(MSG_HEHE_KEY, Text.TILCAYO_HEHE), 1.6f);
                 taps = 0;
             } else if (twice) {
                 feed(cat);
             } else {
                 cat.blush = Math.min(1f, cat.blush + 0.6f);
                 heartAt(cat.x, centreY(cat) - cat.h * 0.7f, false);
-                say(cat, Text.TILCAYO_PURR, 1f);
+                say(cat, word(MSG_PURR_KEY, Text.TILCAYO_PURR), 1f);
                 if (cat.air < 0) {
                     cat.air = 0f;
                     cat.airDur = 0.35f;
@@ -508,14 +713,23 @@ final class TilcayoRun {
         }
 
         private void say(Cat cat, String text, float seconds) {
+            if (!TilcayoRun.messagesOn(getContext()) || text == null || text.trim().length() == 0) {
+                cat.say = null;
+                cat.sayLeft = 0f;
+                return;
+            }
             cat.say = text;
             cat.sayLeft = seconds;
+        }
+
+        private String word(String key, String fallback) {
+            return TilcayoRun.message(getContext(), key, fallback);
         }
 
         /** A fish falls from above; the cat looks up, hops and catches it. */
         private void feed(Cat cat) {
             float from = Math.max(dp1 * 10, groundY(cat.x) - cat.h - dp1 * 170);
-            treats.add(new Treat(cat.x + cat.dir * cat.h * aspect * 0.3f, from, cat));
+            treats.add(new Treat(cat.x + cat.dir * cat.h * aspectOf(cat) * 0.3f, from, cat));
             cat.rest = 2.5f;
         }
 
@@ -524,7 +738,7 @@ final class TilcayoRun {
             if (cat == null || dragging) return;
             if (!stroking && android.os.SystemClock.uptimeMillis() - downAt > 420) {
                 stroking = true;
-                say(cat, Text.TILCAYO_PURR, 30f);
+                say(cat, word(MSG_PURR_KEY, Text.TILCAYO_PURR), 30f);
             }
             if (!stroking) return;
             cat.blush = Math.min(1f, cat.blush + dt * 0.8f);
@@ -539,7 +753,7 @@ final class TilcayoRun {
         // ---------- the air ----------
 
         private void fly(Cat cat, float dt) {
-            float g = dp1 * 1500, w = cat.h * aspect / 2f;
+            float g = dp1 * 1500, w = cat.h * aspectOf(cat) / 2f;
             cat.vy += g * dt;
             cat.x += cat.vx * dt;
             cat.fy += cat.vy * dt;
@@ -566,7 +780,7 @@ final class TilcayoRun {
                     dust(cat.x, groundY(cat.x));
                     cat.laugh = 1.6f;
                     cat.blush = Math.min(1f, cat.blush + 0.3f);
-                    say(cat, Text.TILCAYO_HEHE, 1.4f);
+                    say(cat, word(MSG_HEHE_KEY, Text.TILCAYO_HEHE), 1.4f);
                 }
             }
         }
@@ -580,7 +794,7 @@ final class TilcayoRun {
                 treat.turn += dt * 6f;
                 Cat cat = treat.to;
                 float mouth = centreY(cat) - cat.h * 0.05f;
-                boolean near = !cat.free() && Math.abs(treat.x - cat.x) < cat.h * aspect * 0.6f;
+                boolean near = !cat.free() && Math.abs(treat.x - cat.x) < cat.h * aspectOf(cat) * 0.6f;
                 // the cat hops up to meet it
                 if (near && cat.air < 0 && treat.y > mouth - cat.h * 1.1f) {
                     cat.air = 0f;
@@ -597,11 +811,11 @@ final class TilcayoRun {
                     cat.blush = Math.min(1f, cat.blush + 0.7f);
                     cat.rest = 0.8f;
                     heartAt(cat.x, centreY(cat) - cat.h * 0.8f, true);
-                    say(cat, Text.TILCAYO_NOM, 1.3f);
+                    say(cat, word(MSG_NOM_KEY, Text.TILCAYO_NOM), 1.3f);
                     it.remove();
                 } else if (treat.y > groundY(treat.x)) {
                     // missed: it lies there a moment and is gone
-                    say(cat, "?", 0.9f);
+                    say(cat, word(MSG_MISS_KEY, "?"), 0.9f);
                     cat.rest = 0f;
                     it.remove();
                 }
@@ -628,11 +842,11 @@ final class TilcayoRun {
             }
             if (cat.air >= 0) {
                 cat.air += dt;
-                cat.x += cat.dir * cat.speed * 0.9f * dt;
+                cat.x += cat.dir * cat.speed * speedFactor * 0.9f * dt;
                 if (cat.air >= cat.airDur) cat.air = -1f;
             } else {
-                cat.x += cat.dir * cat.speed * dt;
-                cat.phase += dt * cat.speed / (cat.h * 1.1f);
+                cat.x += cat.dir * cat.speed * speedFactor * dt;
+                cat.phase += dt * cat.speed * speedFactor / (cat.h * 1.1f);
                 float roll = random.nextFloat();
                 if (roll < dt * 0.65f) jump(cat, random.nextFloat() < 0.15f);
                 else if (roll < dt * 0.69f) cat.rest = 1f + random.nextFloat() * 1.5f;
@@ -649,8 +863,8 @@ final class TilcayoRun {
             if (Math.abs(d) < 3f) { cat.x = cat.tx; cat.still = true; return true; }
             cat.still = false;
             cat.dir = d > 0 ? 1 : -1;
-            cat.x += cat.dir * Math.min(cat.speed * 1.5f * dt, Math.abs(d));
-            cat.phase += dt * cat.speed / (cat.h * 1.1f);
+            cat.x += cat.dir * Math.min(cat.speed * speedFactor * 1.5f * dt, Math.abs(d));
+            cat.phase += dt * cat.speed * speedFactor / (cat.h * 1.1f);
             return false;
         }
 
@@ -697,7 +911,7 @@ final class TilcayoRun {
                 left = a.x <= b.x ? a : b;
                 right = left == a ? b : a;
                 total = kiss ? 2.1f : 2.9f;
-                float gap = (left.h + right.h) * aspect * 0.5f * (kiss ? 0.80f : 0.70f);
+                float gap = (left.h * aspectOf(left) + right.h * aspectOf(right)) * 0.5f * (kiss ? 0.80f : 0.70f);
                 float mx = getWidth() * (0.25f + random.nextFloat() * 0.5f);
                 left.tx = mx - gap / 2;
                 right.tx = mx + gap / 2;
@@ -768,7 +982,7 @@ final class TilcayoRun {
                 trio = new ArrayList<>(group);
                 Collections.sort(trio, (a, b) -> Float.compare(a.x, b.x));
                 float spacing = 0;
-                for (Cat cat : trio) spacing += cat.h * aspect;
+                for (Cat cat : trio) spacing += cat.h * aspectOf(cat);
                 spacing = spacing / trio.size() * 0.95f;
                 float mx = getWidth() * (0.3f + random.nextFloat() * 0.4f);
                 for (int i = 0; i < trio.size(); i++) {
@@ -872,7 +1086,7 @@ final class TilcayoRun {
             for (Cat cat : cats) if (!cat.busy && !cat.free() && cat.air < 0 && cat.rest <= 0) free.add(cat);
             Collections.shuffle(free, random);
             int pick = random.nextInt(4);
-            if (pick <= 1) scene = free.size() >= 2 ? new Duo(free.get(0), free.get(1), random.nextBoolean()) : null;
+            if (pick <= 1) scene = free.size() >= 2 ? new Duo(free.get(0), free.get(1), random.nextFloat() * 100f < kissChance) : null;
             else if (pick == 2) scene = free.size() >= 3 ? new Salute(free) : null;
             else scene = free.isEmpty() ? null : new Leap(free.get(0));
             nextScene = scene == null ? 1.5f : 10f + random.nextFloat() * 15f;
@@ -908,9 +1122,12 @@ final class TilcayoRun {
         }
 
         @Override protected void onDraw(Canvas canvas) {
-            picture = sprite(getContext());   // a new skin, at once, with its own proportions
-            if (picture == null || getWidth() == 0) return;
-            aspect = picture.getWidth() / (float) picture.getHeight();
+            if (getWidth() == 0) return;
+            long syncNow = android.os.SystemClock.uptimeMillis();
+            if (syncNow - lastSync > 250L) {
+                lastSync = syncNow;
+                syncSettings();
+            }
             long now = System.nanoTime();
             float dt = last == 0L ? 0f : Math.min(0.1f, (now - last) / 1e9f);
             last = now;
@@ -959,7 +1176,9 @@ final class TilcayoRun {
         }
 
         private void drawCat(Canvas canvas, Cat cat) {
-            float w = cat.h * aspect;
+            Bitmap bitmap = bitmapFor(cat.skin);
+            if (bitmap == null) return;
+            float w = cat.h * aspectOf(cat);
             float breathe = (float) Math.sin(cat.phase * 2f * Math.PI * (cat.rest > 0 || cat.still ? 0.5f : 1f));
             float plump = 1f + 0.12f * smooth(cat.full / 1.5f);
             float sy = (1f + 0.05f * breathe) * cat.sy;
@@ -981,12 +1200,12 @@ final class TilcayoRun {
             canvas.rotate(rot);
             canvas.scale(cat.dir * sx, sy);
             place.set(-w / 2, -cat.h / 2, w / 2, cat.h / 2);
-            canvas.drawBitmap(picture, null, place, bmp);
+            canvas.drawBitmap(bitmap, null, place, bmp);
             if (cat.blush > 0.02f) {
                 // the cheeks either side of the nose, where the picture has them
                 cheek.setAlpha(Math.round(150 * Math.min(1f, cat.blush)));
                 float r = cat.h * 0.055f;
-                float[] where = cheeks();
+                float[] where = cheeks(cat.skin);
                 if (where != null) {
                     cheekAt(canvas, -w / 2 + w * where[0], -cat.h / 2 + cat.h * where[2], r);
                     cheekAt(canvas, -w / 2 + w * where[1], -cat.h / 2 + cat.h * where[2], r);

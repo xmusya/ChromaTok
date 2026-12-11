@@ -1625,6 +1625,21 @@ public class SettingsActivity extends Activity {
         runway.addView(liveToggleRow("animation", Text.FUN_TILCAYO_RUN, TilcayoRun.isOn(this), on -> TilcayoRun.set(this, on)));
         runway.addView(quiet(Text.TILCAYO_RUN_NOTE));
         runway.addView(line());
+        runway.addView(liveSlider("group", Local.of("Количество тилкайо"), TilcayoRun.count(this) - 1, 7, 1, "",
+                value -> TilcayoRun.setCount(this, value + 1)));
+        runway.addView(liveSlider("speed", Local.of("Скорость бега"), TilcayoRun.speed(this) - 25, 275, 25, "%",
+                value -> TilcayoRun.setSpeed(this, value + 25)));
+        runway.addView(liveSlider("favorite", Local.of("Шанс поцелуя"), TilcayoRun.kissChance(this), 100, 0, "%",
+                value -> TilcayoRun.setKissChance(this, value)));
+        runway.addView(line());
+        runway.addView(liveToggleRow("animation", Local.of("Сообщения при нажатии"), TilcayoRun.messagesOn(this),
+                on -> TilcayoRun.setMessagesOn(this, on)));
+        String[] purr = {TilcayoRun.message(this, TilcayoRun.MSG_PURR_KEY, Text.TILCAYO_PURR)};
+        runway.addView(actionRow("edit", Local.of("Тексты сообщений"),
+                purr[0].trim().length() > 0 ? purr[0] : Local.of("пусто"),
+                this::tilcayoMessages));
+        runway.addView(line());
+        runway.addView(quiet(Local.of("Нажми на скин, чтобы добавить или убрать вид. Несколько видов бегут вместе.")));
         runway.addView(labeled(Text.TILCAYO_SKINS, tilcayoSkins()));
         column.addView(wrap(runway));
 
@@ -3884,6 +3899,52 @@ public class SettingsActivity extends Activity {
         return tile;
     }
 
+    /** The little words over a running tilcayo's head: own texts, or an empty field for quiet. */
+    private void tilcayoMessages() {
+        Panel panel = Panel.with(this, skin, Local.of("Сообщения тилкайо"));
+        panel.text(Local.of("Пустое поле — для этого действия сообщение не показывается."));
+        panel.text(Local.of("Погладить или почесать"));
+        final EditText purr = panel.field(Text.TILCAYO_PURR);
+        purr.setText(TilcayoRun.message(this, TilcayoRun.MSG_PURR_KEY, Text.TILCAYO_PURR));
+        panel.text(Local.of("Покормить"));
+        final EditText nom = panel.field(Text.TILCAYO_NOM);
+        nom.setText(TilcayoRun.message(this, TilcayoRun.MSG_NOM_KEY, Text.TILCAYO_NOM));
+        panel.text(Local.of("Щекотка и падение"));
+        final EditText hehe = panel.field(Text.TILCAYO_HEHE);
+        hehe.setText(TilcayoRun.message(this, TilcayoRun.MSG_HEHE_KEY, Text.TILCAYO_HEHE));
+        panel.text(Local.of("Подбросить"));
+        final EditText whee = panel.field(Text.TILCAYO_WHEE);
+        whee.setText(TilcayoRun.message(this, TilcayoRun.MSG_WHEE_KEY, Text.TILCAYO_WHEE));
+        panel.text(Local.of("Взять и потянуть"));
+        final EditText drag = panel.field("!");
+        drag.setText(TilcayoRun.message(this, TilcayoRun.MSG_DRAG_KEY, "!"));
+        panel.text(Local.of("Рыбка не долетела"));
+        final EditText miss = panel.field("?");
+        miss.setText(TilcayoRun.message(this, TilcayoRun.MSG_MISS_KEY, "?"));
+        panel.primary(Text.SAVE, () -> {
+            TilcayoRun.setMessage(this, TilcayoRun.MSG_PURR_KEY, purr.getText().toString());
+            TilcayoRun.setMessage(this, TilcayoRun.MSG_NOM_KEY, nom.getText().toString());
+            TilcayoRun.setMessage(this, TilcayoRun.MSG_HEHE_KEY, hehe.getText().toString());
+            TilcayoRun.setMessage(this, TilcayoRun.MSG_WHEE_KEY, whee.getText().toString());
+            TilcayoRun.setMessage(this, TilcayoRun.MSG_DRAG_KEY, drag.getText().toString());
+            TilcayoRun.setMessage(this, TilcayoRun.MSG_MISS_KEY, miss.getText().toString());
+            Screen.say(Local.of("Сохранено"));
+            rebuild();
+        });
+        panel.keepOpen(Local.of("Сбросить тексты"), () -> {
+            TilcayoRun.resetMessages(this);
+            purr.setText(TilcayoRun.message(this, TilcayoRun.MSG_PURR_KEY, Text.TILCAYO_PURR));
+            nom.setText(TilcayoRun.message(this, TilcayoRun.MSG_NOM_KEY, Text.TILCAYO_NOM));
+            hehe.setText(TilcayoRun.message(this, TilcayoRun.MSG_HEHE_KEY, Text.TILCAYO_HEHE));
+            whee.setText(TilcayoRun.message(this, TilcayoRun.MSG_WHEE_KEY, Text.TILCAYO_WHEE));
+            drag.setText(TilcayoRun.message(this, TilcayoRun.MSG_DRAG_KEY, "!"));
+            miss.setText(TilcayoRun.message(this, TilcayoRun.MSG_MISS_KEY, "?"));
+            Screen.say(Local.of("Тексты сброшены"));
+        });
+        panel.quiet(Text.CANCEL, null);
+        panel.show();
+    }
+
     /**
      * The tilcayo's skins as tiles to scroll through: the picture, its name and who drew it, the one
      * worn ringed. Gold is for supporters: for anybody else it is shown dimmed and says so.
@@ -3901,7 +3962,7 @@ public class SettingsActivity extends Activity {
 
     private void fillTilcayoSkins(LinearLayout strip) {
         strip.removeAllViews();
-        String worn = TilcayoRun.skin(this);
+        java.util.List<String> chosen = TilcayoRun.chosenSkins(this);
         boolean supporter = Mine.holds(Tester.SUPPORTER);
         for (int i = 0; i < TilcayoRun.SKINS.length; i++) {
             final String id = TilcayoRun.SKINS[i];
@@ -3912,7 +3973,7 @@ public class SettingsActivity extends Activity {
             tile.setPadding(dp(10), dp(10), dp(10), dp(10));
             GradientDrawable back = new GradientDrawable();
             back.setCornerRadius(dp(20));
-            back.setColor(id.equals(worn) ? Design.m3TonalContainer(skin) : Design.m3SurfaceHigh(skin));
+            back.setColor(chosen.contains(id) ? Design.m3TonalContainer(skin) : Design.m3SurfaceHigh(skin));
             tile.setBackground(back);
             android.widget.ImageView picture = new android.widget.ImageView(this);
             picture.setImageBitmap(TilcayoRun.picture(this, id));
@@ -3938,7 +3999,7 @@ public class SettingsActivity extends Activity {
                     Toast.makeText(this, Text.TILCAYO_SKIN_LOCKED, Toast.LENGTH_LONG).show();
                     return;
                 }
-                TilcayoRun.setSkin(this, id);
+                TilcayoRun.toggleSkin(this, id);
                 fillTilcayoSkins(strip);
             });
             LinearLayout.LayoutParams place = new LinearLayout.LayoutParams(dp(112), LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -3946,7 +4007,7 @@ public class SettingsActivity extends Activity {
             strip.addView(tile, place);
         }
         boolean custom = TilcayoRun.hasCustom(this);
-        boolean wearing = TilcayoRun.CUSTOM.equals(worn);
+        boolean wearing = chosen.contains(TilcayoRun.CUSTOM);
         LinearLayout tile = new LinearLayout(this);
         tile.setOrientation(LinearLayout.VERTICAL);
         tile.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -3977,8 +4038,8 @@ public class SettingsActivity extends Activity {
         note.setGravity(Gravity.CENTER);
         tile.addView(note);
         tile.setOnClickListener(v -> {
-            if (custom && !wearing) {
-                TilcayoRun.setSkin(this, TilcayoRun.CUSTOM);
+            if (custom) {
+                TilcayoRun.toggleSkin(this, TilcayoRun.CUSTOM);
                 fillTilcayoSkins(strip);
             } else pickTilcayo();
         });
