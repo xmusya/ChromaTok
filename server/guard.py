@@ -53,7 +53,7 @@ EVERYONE = 25
 KNOWN = 180 * 86400
 
 #: the same person the bot answers to
-OWNER = 7826361017
+OWNER = 8393678607
 TOKEN_FILE = os.path.join(HERE, "bot.txt")
 
 

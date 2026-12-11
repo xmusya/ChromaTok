@@ -497,7 +497,7 @@ public final class Badge {
             float left = b.left + (b.width() - side) / 2f, top = b.top + (b.height() - side) / 2f;
             rect.set(left, top, left + side, top + side);
             paint.setShader(new android.graphics.RadialGradient(rect.centerX(), rect.top + side * 0.4f, Math.max(1f, side * 0.75f),
-                    badge.giftTop, badge.giftBottom, android.graphics.Shader.TileMode.CLAMP));
+                    Badges.shade(badge, badge.giftTop), Badges.shade(badge, badge.giftBottom), android.graphics.Shader.TileMode.CLAMP));
             float r = side * 0.28f;
             canvas.drawRoundRect(rect, r, r, paint);
             paint.setShader(null);

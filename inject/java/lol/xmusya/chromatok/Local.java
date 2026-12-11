@@ -37,6 +37,10 @@ final class Local {
         add("Старая 2.4.1", "Стара 2.4.1", "Old 2.4.1");
         add("Новая 2.5.x", "Нова 2.5.x", "New 2.5.x");
         add("Создатель MargyT", "Творець MargyT", "Creator of MargyT");
+        add("Серверы: ChromaTok + MargyT", "Сервери: ChromaTok + MargyT", "Servers: ChromaTok + MargyT");
+        add("Серверы ChromaTok", "Сервери ChromaTok", "ChromaTok servers");
+        add("Серверы MargyT", "Сервери MargyT", "MargyT servers");
+        add("Затемнение MargyT", "Затемнення MargyT", "MargyT dimming");
         add("Друг владельца мода", "Друг власника мода", "The owner's friend");
         add("Классическая нота", "Класична нота", "Classic note");
         add("Подписчики", "Підписники", "Followers");
@@ -1082,10 +1086,10 @@ final class Local {
         add("Не получилось загрузить подарки", "Не вдалося завантажити подарунки", "Could not load gifts");
         add("подарок", "подарунок", "gift");
         add("Вкладка «Подарки» в профиле", "Вкладка «Подарунки» в профілі", "Gifts tab in profiles");
-        add("Марги-коины", "Маргі-коїни", "Margy Coins");
-        add("марги-коинов", "маргі-коїнів", "Margy Coins");
-        add("Задание выполнено, марги-коины начислены", "Завдання виконано, маргі-коїни нараховано", "Quest done, Margy Coins added");
-        add("Не хватает марги-коинов", "Не вистачає маргі-коїнів", "Not enough Margy Coins");
+        add("Хрома-коины", "Хрома-коїни", "Chroma coins");
+        add("хрома-коинов", "хрома-коїнів", "Chroma coins");
+        add("Задание выполнено, хрома-коины начислены", "Завдання виконано, хрома-коїни нараховано", "Quest done, Chroma coins added");
+        add("Не хватает хрома-коинов", "Не вистачає хрома-коїнів", "Not enough Chroma coins");
         add("Уже улучшен", "Вже покращено", "Already upgraded");
         add("Это нельзя", "Так не можна", "Not allowed");
         add("Коины дают за задания: смотри видео, ставь лайки, читай комментарии. Задания обновляются каждый день и каждую неделю, за коины покупаются и улучшаются подарки", "Коїни дають за завдання: дивись відео, став вподобання, читай коментарі. Завдання оновлюються щодня і щотижня, за коїни купуються й покращуються подарунки", "Coins come from quests: watch videos, like, read comments. Quests reset daily and weekly; coins buy and upgrade gifts");
@@ -1102,7 +1106,7 @@ final class Local {
         add("Покупка подарка", "Купівля подарунка", "Gift bought");
         add("Улучшение подарка", "Покращення подарунка", "Gift upgraded");
         add("подарков", "подарунків", "gifts");
-        add("Подарков пока нет. Их покупают за марги-коины, дарят друзья или дают промокоды", "Подарунків поки немає. Їх купують за маргі-коїни, дарують друзі або дають промокоди", "No gifts yet. Buy them with Margy Coins, get them from friends or promo codes");
+        add("Подарков пока нет. Их покупают за хрома-коины, дарят друзья или дают промокоды", "Подарунків поки немає. Їх купують за хрома-коїни, дарують друзі або дають промокоди", "No gifts yet. Buy them with Chroma coins, get them from friends or promo codes");
         add("Подарков пока нет. Подари первый!", "Подарунків поки немає. Подаруй перший!", "No gifts yet. Give the first one!");
         add("Фон", "Фон", "Backdrop");
         add("Узор", "Візерунок", "Pattern");
@@ -1132,8 +1136,8 @@ final class Local {
         add("Есть у всех поддержавших", "Є в усіх, хто підтримав", "Every supporter has it");
         add("Загружаю шрифты", "Завантажую шрифти", "Loading fonts");
         add("заданий", "завдань", "quests");
-        add("Выполни заданий марги-коинов:", "Виконай завдань марги-коїнів:", "Finish Margy coin quests:");
-        add("Плакатный есть у всех поддержавших, Моно даётся за 50 выполненных заданий марги-коинов. Остальные выдаются промокодами и в розыгрышах", "Плакатний є в усіх, хто підтримав, Моно дається за 50 виконаних завдань марги-коїнів. Інші видаються промокодами й у розіграшах", "Supporters all have Poster, Mono comes after 50 finished Margy coin quests. The rest come from promo codes and giveaways");
+        add("Выполни заданий хрома-коинов:", "Виконай завдань марги-коїнів:", "Finish chroma coin quests:");
+        add("Плакатный есть у всех поддержавших, Моно даётся за 50 выполненных заданий хрома-коинов. Остальные выдаются промокодами и в розыгрышах", "Плакатний є в усіх, хто підтримав, Моно дається за 50 виконаних завдань марги-коїнів. Інші видаються промокодами й у розіграшах", "Supporters all have Poster, Mono comes after 50 finished chroma coin quests. The rest come from promo codes and giveaways");
         add("Не прочитано", "Не прочитано", "Unread");
         add("Шрифт ника", "Шрифт ніка", "Name font");
         add("Шрифт видят все, у кого ChromaTok. Один на ник, работает вместе с градиентом и значками", "Шрифт бачать усі, у кого ChromaTok. Один на нік, працює разом із градієнтом і значками", "Everyone with ChromaTok sees the font. One per name, it works together with the gradient and badges");
@@ -1147,8 +1151,8 @@ final class Local {
         add("Аноним", "Анонім", "Anonymous");
         add("Подарить с маркета", "Подарувати з маркету", "Gift from the market");
         add("Подарок сразу уйдёт в этот профиль", "Подарунок одразу піде в цей профіль", "The gift goes to this profile right away");
-        add("Подарки и марги-коины включаются в «Смешнявках». Хочешь такие же? Включи", "Подарунки й марги-коїни вмикаються у «Смішнявках». Хочеш такі самі? Увімкни", "Gifts and Margy coins live in Silly things. Want some too? Turn them on");
-        add("Подарки и марги-коины включены", "Подарунки й марги-коїни увімкнено", "Gifts and Margy coins are on");
+        add("Подарки и хрома-коины включаются в «Смешнявках». Хочешь такие же? Включи", "Подарунки й марги-коїни вмикаються у «Смішнявках». Хочеш такі самі? Увімкни", "Gifts and Chroma coins live in Silly things. Want some too? Turn them on");
+        add("Подарки и хрома-коины включены", "Подарунки й марги-коїни увімкнено", "Gifts and Chroma coins are on");
         add("Обменять на", "Обміняти на", "Trade for");
         add("ещё", "ще", "left");
         add("дн.", "дн.", "d");
@@ -1164,8 +1168,8 @@ final class Local {
         add("Видимость", "Видимість", "Visibility");
         add("Носить можно только улучшенный подарок", "Носити можна лише покращений подарунок", "Only upgraded gifts can be worn");
         add("Этот подарок не коллекционный", "Цей подарунок не колекційний", "This gift isn't collectible");
-        add("Подарки и марги-коины", "Подарунки й марги-коїни", "Gifts and Margy coins");
-        add("Вкладка подарков в профилях, магазин и маркет подарков, марги-коины за задания и обмен значков на коины.", "Вкладка подарунків у профілях, крамниця й маркет подарунків, марги-коїни за завдання й обмін значків на коїни.", "A gifts tab on profiles, the gift shop and market, Margy coins for quests and trading badges for coins.");
+        add("Подарки и хрома-коины", "Подарунки й марги-коїни", "Gifts and Chroma coins");
+        add("Вкладка подарков в профилях, магазин и маркет подарков, хрома-коины за задания и обмен значков на коины.", "Вкладка подарунків у профілях, крамниця й маркет подарунків, марги-коїни за завдання й обмін значків на коїни.", "A gifts tab on profiles, the gift shop and market, Chroma coins for quests and trading badges for coins.");
         add("≈ цена", "≈ ціна", "≈ value");
         add("Владельцы", "Власники", "Owners");
         add("Войди в аккаунт TikTok", "Увійди в акаунт TikTok", "Sign in to TikTok");

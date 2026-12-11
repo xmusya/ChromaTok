@@ -482,7 +482,7 @@ final class Presents {
                 else if (said.code == 410 && path.endsWith("/purchase")) trouble = Local.of("Подарок уже купили");
                 else if (said.code == 410 && path.endsWith("/refund")) trouble = Local.of("Прошло больше 3 дней, обменять уже нельзя");
                 else if (said.code == 410) trouble = Local.of("Подарки этого вида закончились");
-                else if (said.code == 402) trouble = Local.of("Не хватает марги-коинов");
+                else if (said.code == 402) trouble = Local.of("Не хватает хрома-коинов");
                 else if (said.code == 409 && path.endsWith("/pin")) trouble = Local.of("Закрепить можно не больше 6 подарков");
                 else if (said.code == 409 && path.endsWith("/purchase")) trouble = Local.of("Цена изменилась, обнови маркет");
                 else if (said.code == 409) trouble = Local.of("Уже улучшен");

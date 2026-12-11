@@ -1986,6 +1986,11 @@ public class SettingsActivity extends Activity {
 
     private java.util.List<Integer> gradientColours;
     private int gradientSlot;
+    private View gradientBar, gradientSquare, gradientStrip;
+    private EditText gradientHex;
+    private boolean gradientHexBusy;
+    private float[] gradientPicked = new float[3];
+    private final java.util.List<Dot> gradientDotsList = new java.util.ArrayList<>();
 
     /**
      * The first thing on the screen, and the only thing here that asks for
@@ -2623,9 +2628,86 @@ public class SettingsActivity extends Activity {
         card.addView(gradientDots());
 
         int[] hsv = Gradient.hsv(gradientColours.get(gradientSlot));
-        card.addView(slider(Text.GRADIENT_HUE, hsv[0], 359, value -> setSlot(value, -1, -1)));
-        card.addView(slider(Text.GRADIENT_SAT, hsv[1], 100, value -> setSlot(-1, value, -1)));
-        card.addView(slider(Text.GRADIENT_VALUE, hsv[2], 100, value -> setSlot(-1, -1, value)));
+        gradientPicked = new float[]{hsv[0], hsv[1], hsv[2]};
+
+        LinearLayout pickerBox = new LinearLayout(this);
+        pickerBox.setOrientation(LinearLayout.VERTICAL);
+        pickerBox.setPadding(dp(16), dp(4), dp(16), dp(2));
+
+        View square = new View(this) {
+            @Override protected void onDraw(Canvas canvas) {
+                int pure = Color.HSVToColor(new float[]{gradientPicked[0], 1f, 1f});
+                Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                android.graphics.RectF rect = new android.graphics.RectF(0, 0, getWidth(), getHeight());
+                paint.setShader(new LinearGradient(0, 0, getWidth(), 0, 0xFFFFFFFF, pure, Shader.TileMode.CLAMP));
+                canvas.drawRect(rect, paint);
+                paint.setShader(new LinearGradient(0, 0, 0, getHeight(), 0x00000000, 0xFF000000, Shader.TileMode.CLAMP));
+                canvas.drawRect(rect, paint);
+                paint.setShader(null);
+                float x = gradientPicked[1] / 100f * getWidth();
+                float y = (1f - gradientPicked[2] / 100f) * getHeight();
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(dp(3));
+                paint.setColor(0xFF000000);
+                canvas.drawCircle(x, y, dp(10), paint);
+                paint.setStrokeWidth(dp(2));
+                paint.setColor(0xFFFFFFFF);
+                canvas.drawCircle(x, y, dp(10), paint);
+            }
+        };
+        gradientSquare = square;
+        square.setOnTouchListener((v, event) -> {
+            if (event.getActionMasked() == android.view.MotionEvent.ACTION_DOWN
+                    && v.getParent() != null) v.getParent().requestDisallowInterceptTouchEvent(true);
+            if (v.getWidth() == 0 || v.getHeight() == 0) return true;
+            gradientPicked[1] = Math.max(0f, Math.min(100f, event.getX() / v.getWidth() * 100f));
+            gradientPicked[2] = Math.max(0f, Math.min(100f, (1f - event.getY() / v.getHeight()) * 100f));
+            applyGradientColour(Color.HSVToColor(new float[]{gradientPicked[0],
+                    gradientPicked[1] / 100f, gradientPicked[2] / 100f}), true);
+            v.invalidate();
+            return true;
+        });
+        pickerBox.addView(square, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(150)));
+
+        View strip = new View(this) {
+            @Override protected void onDraw(Canvas canvas) {
+                Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                android.graphics.RectF rect = new android.graphics.RectF(0, 0, getWidth(), getHeight());
+                paint.setShader(new LinearGradient(0, 0, getWidth(), 0,
+                        new int[]{0xFFFF0000, 0xFFFFFF00, 0xFF00FF00, 0xFF00FFFF, 0xFF0000FF, 0xFFFF00FF, 0xFFFF0000},
+                        null, Shader.TileMode.CLAMP));
+                canvas.drawRoundRect(rect, getHeight() / 2f, getHeight() / 2f, paint);
+                paint.setShader(null);
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(dp(3));
+                paint.setColor(0xFF000000);
+                float x = gradientPicked[0] / 360f * getWidth();
+                canvas.drawLine(x, dp(2), x, getHeight() - dp(2), paint);
+                paint.setStrokeWidth(dp(2));
+                paint.setColor(0xFFFFFFFF);
+                canvas.drawLine(x, dp(2), x, getHeight() - dp(2), paint);
+            }
+        };
+        gradientStrip = strip;
+        strip.setOnTouchListener((v, event) -> {
+            if (event.getActionMasked() == android.view.MotionEvent.ACTION_DOWN
+                    && v.getParent() != null) v.getParent().requestDisallowInterceptTouchEvent(true);
+            if (v.getWidth() == 0) return true;
+            gradientPicked[0] = Math.max(0f, Math.min(359f, event.getX() / v.getWidth() * 360f));
+            applyGradientColour(Color.HSVToColor(new float[]{gradientPicked[0],
+                    gradientPicked[1] / 100f, gradientPicked[2] / 100f}), true);
+            v.invalidate();
+            return true;
+        });
+        LinearLayout.LayoutParams stripSize = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(28));
+        stripSize.topMargin = dp(10);
+        pickerBox.addView(strip, stripSize);
+        card.addView(pickerBox);
+
+        card.addView(gradientHexRow());
+        card.addView(gradientPresets());
 
         card.addView(line());
         if (gradientColours.size() < Gradient.MOST) {
@@ -2659,25 +2741,37 @@ public class SettingsActivity extends Activity {
         return card;
     }
 
-    private void setSlot(int hue, int saturation, int value) {
-        int[] hsv = Gradient.hsv(gradientColours.get(gradientSlot));
-        if (hue >= 0) hsv[0] = hue;
-        if (saturation >= 0) hsv[1] = saturation;
-        if (value >= 0) hsv[2] = value;
-        gradientColours.set(gradientSlot, Gradient.from(hsv[0], hsv[1], hsv[2]));
-        rebuild();
+    private GradientDrawable gradientPaint() {
+        int[] colours = new int[gradientColours.size()];
+        for (int i = 0; i < colours.length; i++) colours[i] = gradientColours.get(i);
+        GradientDrawable paint = new Design.FixedGradient(
+                GradientDrawable.Orientation.LEFT_RIGHT, colours);
+        paint.setCornerRadius(dp(10));
+        return paint;
+    }
+
+    /** A colour picked or typed, drawn everywhere at once -- no rebuild, so the finger never waits. */
+    private void applyGradientColour(int colour, boolean syncHex) {
+        if (gradientSlot < 0 || gradientSlot >= gradientColours.size()) return;
+        gradientColours.set(gradientSlot, colour);
+        int[] hsv = Gradient.hsv(colour);
+        gradientPicked = new float[]{hsv[0], hsv[1], hsv[2]};
+        if (gradientBar != null) gradientBar.setBackground(gradientPaint());
+        if (gradientSlot < gradientDotsList.size()) gradientDotsList.get(gradientSlot).tint(colour);
+        if (gradientSquare != null) gradientSquare.invalidate();
+        if (gradientStrip != null) gradientStrip.invalidate();
+        if (syncHex && gradientHex != null && !gradientHexBusy) {
+            gradientHexBusy = true;
+            gradientHex.setText(Gradient.hex(colour));
+            gradientHex.setSelection(gradientHex.getText().length());
+            gradientHexBusy = false;
+        }
     }
 
     private View gradientPreview() {
-        int[] colours = new int[gradientColours.size()];
-        for (int i = 0; i < colours.length; i++) colours[i] = gradientColours.get(i);
         View bar = new View(this);
-        android.graphics.drawable.GradientDrawable paint =
-                new Design.FixedGradient(
-                        android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
-                        colours);
-        paint.setCornerRadius(dp(10));
-        bar.setBackground(paint);
+        gradientBar = bar;
+        bar.setBackground(gradientPaint());
         LinearLayout holder = new LinearLayout(this);
         holder.setPadding(dp(16), dp(14), dp(16), dp(6));
         holder.addView(bar, new LinearLayout.LayoutParams(
@@ -2689,16 +2783,133 @@ public class SettingsActivity extends Activity {
         LinearLayout line = new LinearLayout(this);
         line.setOrientation(LinearLayout.HORIZONTAL);
         line.setPadding(dp(16), dp(6), dp(16), dp(10));
+        gradientDotsList.clear();
         for (int i = 0; i < gradientColours.size(); i++) {
             final int at = i;
             Dot dot = new Dot(this, gradientColours.get(i), i == gradientSlot);
+            gradientDotsList.add(dot);
             dot.setOnClickListener(v -> {
                 gradientSlot = at;
                 rebuild();
             });
+            dot.setOnLongClickListener(v -> {
+                ScriptPlugins.copy(this, "#" + Gradient.hex(gradientColours.get(at)));
+                Screen.say(Local.of("Цвет скопирован"));
+                return true;
+            });
             line.addView(dot, new LinearLayout.LayoutParams(dp(36), dp(36), 1f));
         }
         return line;
+    }
+
+    /** The picked colour as hex: type it, or copy it with the button beside it. */
+    private View gradientHexRow() {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(16), dp(8), dp(16), dp(6));
+
+        TextView hash = new TextView(this);
+        hash.setText("#");
+        hash.setTextColor(skin.muted());
+        hash.setTextSize(16);
+        Fonts.apply(hash);
+        row.addView(hash);
+
+        GradientDrawable back = new GradientDrawable();
+        back.setColor(skin.card);
+        back.setCornerRadius(dp(14));
+        EditText hex = new EditText(this);
+        hex.setSingleLine(true);
+        hex.setBackground(back);
+        hex.setTextColor(skin.text);
+        hex.setHintTextColor(skin.muted());
+        hex.setHint("RRGGBB");
+        hex.setPadding(dp(12), dp(8), dp(12), dp(8));
+        M3Type.line(hex, 16, 0.5f);
+        hex.setText(Gradient.hex(gradientColours.get(gradientSlot)));
+        hex.setSelection(hex.getText().length());
+        gradientHex = hex;
+        hex.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override public void afterTextChanged(android.text.Editable s) {
+                if (gradientHexBusy) return;
+                int colour = Gradient.parseHex(s.toString());
+                if (colour >= 0) applyGradientColour(colour, false);
+            }
+        });
+        LinearLayout.LayoutParams hexSize = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        hexSize.rightMargin = dp(10);
+        hex.setLayoutParams(hexSize);
+        row.addView(hex);
+
+        TextView copy = new TextView(this);
+        copy.setText(Local.of("Копировать"));
+        copy.setTextColor(skin.text);
+        copy.setTextSize(14);
+        Fonts.apply(copy);
+        GradientDrawable chip = new GradientDrawable();
+        chip.setColor(Design.m3TonalContainer(skin));
+        chip.setCornerRadius(dp(18));
+        copy.setBackground(chip);
+        copy.setPadding(dp(14), dp(8), dp(14), dp(8));
+        copy.setOnClickListener(v -> {
+            ScriptPlugins.copy(this, "#" + Gradient.hex(gradientColours.get(gradientSlot)));
+            Screen.say(Local.of("Цвет скопирован"));
+        });
+        row.addView(copy);
+        return row;
+    }
+
+    /** Ready-made gradients: tap one and the whole gradient becomes it. */
+    private View gradientPresets() {
+        String[] names = {
+                Local.of("Закат"), Local.of("Радуга"), Local.of("Огонь"), Local.of("Океан"),
+                Local.of("Мята"), Local.of("Виноград"), Local.of("Золото"), Local.of("Клубника"),
+                Local.of("Лёд"), Local.of("Полночь"),
+        };
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.addView(caption(Local.of("Готовые градиенты")));
+
+        android.widget.HorizontalScrollView scroller = new android.widget.HorizontalScrollView(this);
+        scroller.setHorizontalScrollBarEnabled(false);
+        LinearLayout strip = new LinearLayout(this);
+        strip.setOrientation(LinearLayout.HORIZONTAL);
+        strip.setPadding(dp(16), dp(2), dp(16), dp(10));
+        for (int i = 0; i < Gradient.PRESETS.length; i++) {
+            final int[] preset = Gradient.PRESETS[i];
+            LinearLayout tile = new LinearLayout(this);
+            tile.setOrientation(LinearLayout.VERTICAL);
+            View bar = new View(this);
+            GradientDrawable paint = new Design.FixedGradient(
+                    GradientDrawable.Orientation.LEFT_RIGHT, preset);
+            paint.setCornerRadius(dp(8));
+            bar.setBackground(paint);
+            tile.addView(bar, new LinearLayout.LayoutParams(dp(76), dp(30)));
+            TextView name = new TextView(this);
+            name.setText(names[i]);
+            name.setTextColor(skin.muted());
+            name.setTextSize(11);
+            Fonts.apply(name);
+            name.setSingleLine(true);
+            tile.addView(name);
+            tile.setOnClickListener(v -> {
+                gradientColours = new java.util.ArrayList<>();
+                for (int colour : preset) gradientColours.add(colour);
+                gradientSlot = 0;
+                rebuild();
+            });
+            LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            size.rightMargin = dp(12);
+            strip.addView(tile, size);
+        }
+        scroller.addView(strip);
+        box.addView(scroller);
+        return box;
     }
 
     private static String fpsName(String which) {
@@ -9833,6 +10044,10 @@ public class SettingsActivity extends Activity {
             this.chosen=chosen; selection=chosen?1f:0f;
             fill.setColor(colour); ring.setColor(colour); ring.setStyle(Paint.Style.STROKE);
             setSelected(chosen); setFocusable(true);
+        }
+        void tint(int colour) {
+            if (colourAnimation != null) { colourAnimation.cancel(); colourAnimation = null; customProgress = 0; }
+            fill.setShader(null); fill.setColor(colour); ring.setColor(colour); invalidate();
         }
         private final Paint customInk=new Paint(Paint.ANTI_ALIAS_FLAG);
         private float customProgress;

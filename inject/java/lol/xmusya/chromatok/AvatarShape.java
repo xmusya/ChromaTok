@@ -37,7 +37,7 @@ public final class AvatarShape {
 
     static final String KEY = "avatar_shape";
     static final String[] ALL = {
-            "circle", "rounded", "square", "cookie", "clover", "burst", "sun",
+            "circle", "rounded", "square", "cookie", "clover", "burst", "sun", "sun12",
             "pentagon", "hexagon", "heart"};
 
     /** How finely an outline given as a distance in each direction is traced. */
@@ -450,6 +450,8 @@ public final class AvatarShape {
             case "clover": return 0.84f + 0.16f * (float) Math.cos(4 * around + Math.PI);
             case "burst": return 0.90f + 0.10f * (float) Math.cos(12 * around);
             case "sun": return 0.87f + 0.13f * (float) Math.cos(8 * around);
+            // the supporter's sun, twelve sides where the plain sun has eight
+            case "sun12": return 0.87f + 0.13f * (float) Math.cos(12 * around);
             case "pentagon": return sided(5, around);
             case "hexagon": return sided(6, around);
             default: return 1f;
@@ -494,6 +496,7 @@ public final class AvatarShape {
             case "clover": return Text.SHAPE_CLOVER;
             case "burst": return Text.SHAPE_BURST;
             case "sun": return Text.SHAPE_SUN;
+            case "sun12": return Text.SHAPE_SUN12;
             case "pentagon": return Text.SHAPE_PENTAGON;
             case "hexagon": return Text.SHAPE_HEXAGON;
             case "heart": return Text.SHAPE_HEART;

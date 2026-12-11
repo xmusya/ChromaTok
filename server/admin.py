@@ -237,6 +237,7 @@ class Handler(BaseHTTPRequestHandler):
 <label>Название UK <input name="title_uk"></label>
 <label>Цвет hex без # <input name="colour" placeholder="40E0D0"></label>
 <label>Описание RU <input name="text_ru"></label>
+<label>Описание EN <input name="text"></label>
 <label>Картинка <input type="file" name="picture"> <span class="small">или имя готового файла:</span>
 <input name="image" placeholder="sigma.png"></label>
 <button>Создать</button></form></div>
@@ -303,10 +304,11 @@ class Handler(BaseHTTPRequestHandler):
                     pass
                 db.execute(
                     "INSERT OR REPLACE INTO badge (id, colour, image, title, title_ru, title_uk,"
-                    " text, text_ru, text_uk, button, claimable) VALUES (?, ?, ?, ?, ?, ?, '', ?, '', '', 0)",
+                    " text, text_ru, text_uk, button, claimable) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, '', 0)",
                     (badge_id, self.field(form, "colour").lstrip("#"), image,
                      self.field(form, "title"), self.field(form, "title_ru"),
-                     self.field(form, "title_uk"), self.field(form, "text_ru")))
+                     self.field(form, "title_uk"), self.field(form, "text"),
+                     self.field(form, "text_ru"), ""))
                 db.commit()
                 return self.go("бейдж создан: %s" % badge_id)
             if path == "/deletebadge":

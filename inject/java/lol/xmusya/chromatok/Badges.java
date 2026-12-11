@@ -249,6 +249,12 @@ public final class Badges {
         return badge.margy ? dimColour(base, dimLevel()) : base;
     }
 
+    /** Shade an arbitrary colour of a MargyT badge (a gift's backdrop gradient). */
+    static int shade(Badge badge, int colour) {
+        if (badge == null || !badge.margy || colour == 0) return colour;
+        return dimColour(colour, dimLevel());
+    }
+
     static void reloadSettings() {
         cachedMode = null;
         cachedDim = null;

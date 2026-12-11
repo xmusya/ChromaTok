@@ -188,7 +188,7 @@ final class Coins {
                 Net.Said said = Net.talk(Badges.server() + path, body.toString());
                 if (said.ok()) result = new JSONObject(said.body);
                 else if (Mine.asksForProof(said)) trouble = Mine.PROVE;
-                else if (said.code == 402) trouble = Local.of("Не хватает марги-коинов");
+                else if (said.code == 402) trouble = Local.of("Не хватает хрома-коинов");
                 else if (said.code == 410) trouble = Local.of("Подарки этого вида закончились");
                 else if (said.code == 409 && path.endsWith("/buy")) trouble = Local.of("Уже есть или цена изменилась");
                 else if (said.code == 409) trouble = Local.of("Уже улучшен");

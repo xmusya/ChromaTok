@@ -217,10 +217,10 @@ public final class Updater {
 
     // ----------------------------------------------------------- Margy Store
 
-    /** The store as it is called now, then as it was until 2.1, when it moved to its own key. */
-    static final String[] STORE_PACKAGES = {"cat.narezany.store", "cat.narezany.patcher"};
+    /** ChromaTok's own patcher builds updates from a patch; the old store is not one of ours. */
+    static final String[] STORE_PACKAGES = {"cat.narezany.patcher"};
     private static final String STORE_PAGE = "https://github.com/xmusya/ChromaTok/releases/latest";
-    private static final String STORE_APK = "https://github.com/xmusya/ChromaTok/releases/latest/download/chromatok.apk";
+    private static final String STORE_APK = "https://github.com/xmusya/ChromaTok/releases/latest/download/chromatok-patcher.apk";
 
     /** Which of the store's names is on the phone, or null. */
     static String storePackage(Context context) {

@@ -93,7 +93,7 @@ final class CoinsPage extends LinearLayout {
         words.setOrientation(VERTICAL);
         number = GiftSheets.text(activity, Coins.balance() >= 0 ? GiftSheets.number(Coins.balance()) : "…", onPrimary, 40, true);
         words.addView(number);
-        words.addView(GiftSheets.text(activity, Local.of("марги-коинов"), TuneParts.alpha(onPrimary, 0.8f), 15, false));
+        words.addView(GiftSheets.text(activity, Local.of("хрома-коинов"), TuneParts.alpha(onPrimary, 0.8f), 15, false));
         FrameLayout.LayoutParams wordsAt = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.LEFT | Gravity.CENTER_VERTICAL);
         wordsAt.leftMargin = dp(104);
         hero.addView(words, wordsAt);

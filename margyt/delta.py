@@ -100,7 +100,20 @@ def _difference(pair: Tuple[bytes, bytes]) -> Tuple[bytes, bytes, bytes]:
 
     old, new = pair
     control, difference, extra = core.diff(old, new)
-    packed = b"".join(struct.pack("<qqq", *row) for row in control)
+    # bsdiff4 >= 1.2 hands the control block back already packed; older ones
+    # return a list of triples to pack the same way. bsdiff4 1.4 changed the
+    # seek encoding (huge negative sentinels) in a way the patcher app does
+    # not read: building with it writes a patch that applies to garbage, so
+    # refuse -- 1.2.x is the known-good maker (verified byte for byte).
+    if isinstance(control, (bytes, bytearray)):
+        packed = bytes(control)
+        triples = [struct.unpack_from("<qqq", packed, at) for at in range(0, len(packed), 24)]
+    else:
+        triples = [tuple(row) for row in control]
+        packed = b"".join(struct.pack("<qqq", *row) for row in triples)
+    if any(seek < -(1 << 62) for _add, _copy, seek in triples):
+        raise RuntimeError("bsdiff4 %s writes seeks the patcher cannot read; "
+                           "make patches with bsdiff4 1.2.x" % getattr(core, "__version__", "?"))
     return (lzma.compress(packed, **_XZ), lzma.compress(difference, **_XZ),
             lzma.compress(extra, **_XZ))
 

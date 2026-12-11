@@ -77,7 +77,7 @@ def holds(db, uid=None):
             out.setdefault(who, set()).add(QUEST_FONT)
     except Exception:
         pass
-    query = "SELECT uid FROM held WHERE badge = 'owner'" + (" AND uid = ?" if uid else "")
+    query = "SELECT uid FROM held WHERE badge IN ('owner', 'chromaowner')" + (" AND uid = ?" if uid else "")
     for (who,) in db.execute(query, (uid,) if uid else ()):
         out.setdefault(who, set()).update(order)
     ranked = {who: [font for font in order if font in theirs] for who, theirs in out.items()}

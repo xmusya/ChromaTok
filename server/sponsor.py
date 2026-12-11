@@ -65,7 +65,7 @@ def aid_ok(aid):
 
 
 def owner(db, uid):
-    return db.execute("SELECT 1 FROM held WHERE uid = ? AND badge = 'owner'", (uid,)).fetchone() is not None
+    return db.execute("SELECT 1 FROM held WHERE uid = ? AND badge IN ('owner', 'chromaowner')", (uid,)).fetchone() is not None
 
 
 def shown(db, aid):

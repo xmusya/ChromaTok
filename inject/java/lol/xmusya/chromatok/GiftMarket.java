@@ -461,7 +461,7 @@ final class GiftMarket {
         buy.setOnClickListener(v -> {
             if (busy[0]) return;
             if (Coins.balance() >= 0 && Coins.balance() < one.sale) {
-                Screen.say(Local.of("Не хватает марги-коинов"));
+                Screen.say(Local.of("Не хватает хрома-коинов"));
                 return;
             }
             busy[0] = true;

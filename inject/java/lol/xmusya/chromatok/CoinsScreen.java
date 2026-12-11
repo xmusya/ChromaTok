@@ -58,7 +58,7 @@ final class CoinsScreen extends Dialog {
         }
         box.setMinimumWidth(size);
         box.setMinimumHeight(size);
-        box.setContentDescription(Local.of("Марги-коины"));
+        box.setContentDescription(Local.of("Хрома-коины"));
         box.setTag("coins");
         box.setOnClickListener(v -> {
             if (activity instanceof SettingsActivity) ((SettingsActivity) activity).openCoins();
@@ -154,7 +154,7 @@ final class CoinsScreen extends Dialog {
         back.glyph("arrow_back");
         back.setOnClickListener(v -> dismiss());
         bar.addView(back, lp(48, 48, -8, 0, 4, 0));
-        TextView title = TuneViews.text(getContext(), Local.of("Марги-коины"), ink, 26, true);
+        TextView title = TuneViews.text(getContext(), Local.of("Хрома-коины"), ink, 26, true);
         bar.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         column.addView(bar, lp(-1, 64, 0, 0, 0, 8));
     }
@@ -368,7 +368,7 @@ final class CoinsScreen extends Dialog {
             words.setOrientation(LinearLayout.VERTICAL);
             TextView number = TuneViews.text(context, String.valueOf(balance), onPrimary, 40, true);
             words.addView(number);
-            words.addView(TuneViews.text(context, Local.of("марги-коинов"), TuneParts.alpha(onPrimary, 0.8f), 15, false));
+            words.addView(TuneViews.text(context, Local.of("хрома-коинов"), TuneParts.alpha(onPrimary, 0.8f), 15, false));
             FrameLayout.LayoutParams wordsAt = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.LEFT | Gravity.CENTER_VERTICAL);
             wordsAt.leftMargin = dp(96);
             addView(words, wordsAt);

@@ -24,6 +24,20 @@ public final class Gradient {
     /** What is offered before anybody has chosen anything. */
     private static final int[] SUGGESTED = {0xFFFF6FA5, 0xFF7B61FF};
 
+    /** Ready-made gradients offered under the picker, in the settings screen's order. */
+    public static final int[][] PRESETS = {
+            {0xFFFF6FA5, 0xFF7B61FF},
+            {0xFFFF5252, 0xFFFF9800, 0xFFFFEB3B, 0xFF69F0AE, 0xFF40C4FF},
+            {0xFFFF3D00, 0xFFFFC107},
+            {0xFF2962FF, 0xFF00E5FF},
+            {0xFF69F0AE, 0xFF00BFA5},
+            {0xFFAA00FF, 0xFFFF4081},
+            {0xFFFFD54F, 0xFFFF6D00},
+            {0xFFFF1744, 0xFFFF80AB},
+            {0xFF81D4FA, 0xFF4FC3F7},
+            {0xFF311B92, 0xFF7C4DFF},
+    };
+
     private Gradient() {}
 
     public interface Said {
@@ -113,6 +127,22 @@ public final class Gradient {
 
     static String hex(int colour) {
         return String.format("%06X", colour & 0xFFFFFF);
+    }
+
+    /** A colour from "#RRGGBB", "RRGGBB" or "#RGB", or -1 when the text is not that. */
+    public static int parseHex(String text) {
+        if (text == null) return -1;
+        String v = text.trim();
+        if (v.startsWith("#")) v = v.substring(1);
+        if (v.length() == 3) {
+            v = "" + v.charAt(0) + v.charAt(0) + v.charAt(1) + v.charAt(1) + v.charAt(2) + v.charAt(2);
+        }
+        if (v.length() != 6) return -1;
+        try {
+            return 0xFF000000 | Integer.parseInt(v, 16);
+        } catch (NumberFormatException ignored) {
+            return -1;
+        }
     }
 
     /** One colour from hue, saturation and value, which is what the picker holds. */

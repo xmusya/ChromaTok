@@ -1152,7 +1152,7 @@ def party(body, ip):
         if not uid:
             return 403, {"error": "prove"}
         now = int(time.time())
-        owner = db.execute("SELECT 1 FROM held WHERE uid = ? AND badge = 'owner'", (uid,)).fetchone()
+        owner = db.execute("SELECT 1 FROM held WHERE uid = ? AND badge IN ('owner', 'chromaowner')", (uid,)).fetchone()
         if now < PARTY_FROM and not owner:
             return 425, {"error": "too early"}
         if now >= PARTY_UNTIL:

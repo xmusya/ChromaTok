@@ -921,7 +921,7 @@ final class TuneLyrics {
                 connection.setRequestProperty("Accept", "text/html,application/json;q=0.9,*/*;q=0.8");
                 connection.setRequestProperty("Accept-Language", "en-US,en;q=0.8");
             } else {
-                connection.setRequestProperty("User-Agent", "ChromaTok/" + Version.MOD + " (https://git.narez.xyz/narezany/ChromaTok)");
+                connection.setRequestProperty("User-Agent", "ChromaTok/" + Version.MOD + " (https://github.com/xmusya/ChromaTok)");
                 connection.setRequestProperty("Accept", "application/json");
             }
             final int code = connection.getResponseCode();
