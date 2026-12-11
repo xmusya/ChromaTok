@@ -94,29 +94,44 @@ public final class Frames {
 
     // ------------------------------------------------------- what the server says
 
-    static void learn(JSONObject root) {
+    /**
+     * What the server says about frames. `merge` lays MargyT's list over ours
+     * rather than replacing it -- ours keep their frames and who wears them --
+     * and `margy` points its pictures at its own server.
+     */
+    static void learn(JSONObject root, boolean merge, boolean margy) {
         JSONArray list = root.optJSONArray("frames");
         if (list == null) return;
-        Map<String, Frame> built = new HashMap<>();
+        Map<String, Frame> built = merge ? new HashMap<>(frames) : new HashMap<>();
         for (int i = 0; i < list.length(); i++) {
             JSONObject one = list.optJSONObject(i);
             if (one == null) continue;
             String id = one.optString("id", "");
             if (id.length() == 0) continue;
+            if (merge && built.containsKey(id)) continue;
             Map<String, String> shapes = new HashMap<>();
             JSONObject byShape = one.optJSONObject("shapes");
             if (byShape != null) {
                 java.util.Iterator<String> names = byShape.keys();
-                while (names.hasNext()) { String shape = names.next(); shapes.put(shape, byShape.optString(shape, "")); }
+                while (names.hasNext()) {
+                    String shape = names.next();
+                    String picture = byShape.optString(shape, "");
+                    shapes.put(shape, margy ? own(picture) : picture);
+                }
             }
-            built.put(id, new Frame(id, one.optString("image", ""), (float) one.optDouble("scale", 1.5),
+            String image = one.optString("image", "");
+            built.put(id, new Frame(id, margy ? own(image) : image, (float) one.optDouble("scale", 1.5),
                     (float) one.optDouble("dy", 0), localised(one, "title"), localised(one, "text"), shapes));
         }
-        Map<String, String> who = new HashMap<>();
+        Map<String, String> who = merge ? new HashMap<>(worn) : new HashMap<>();
         JSONObject on = root.optJSONObject("worn");
         if (on != null) {
             java.util.Iterator<String> keys = on.keys();
-            while (keys.hasNext()) { String uid = keys.next(); who.put(uid, on.optString(uid, "")); }
+            while (keys.hasNext()) {
+                String uid = keys.next();
+                if (merge && who.containsKey(uid)) continue;
+                who.put(uid, on.optString(uid, ""));
+            }
         }
         if (ownChoice != null) {
             String said = who.get(ownUid);
@@ -127,6 +142,11 @@ public final class Frames {
         Context context = Margy.context();
         if (context != null) for (Frame frame : built.values()) picture(context, frame.picture());
         new android.os.Handler(android.os.Looper.getMainLooper()).post(Frames::refresh);
+    }
+
+    /** A picture from MargyT's list: its own server's address. */
+    private static String own(String image) {
+        return image.length() == 0 || image.startsWith("http") ? image : Badges.SERVER + "/icon/" + image;
     }
 
     /** What's on the screen goes by what's known now. */
@@ -155,6 +175,9 @@ public final class Frames {
     }
 
     static Frame byId(String id) { return frames.get(id); }
+
+    /** Every frame the servers have spoken of, for the admin sheet. */
+    static List<Frame> all() { return new ArrayList<>(frames.values()); }
 
     /** What this account holds, from the same answer as its badges. */
     static void readMine(JSONObject answer) {
@@ -471,7 +494,7 @@ public final class Frames {
         Net.away("frame picture", () -> {
             byte[] raw = Net.read(cache);
             if (raw == null || remember(path, raw) == null) {
-                raw = Net.bytes(Badges.server() + "/icon/" + path);
+                raw = Net.bytes(path.startsWith("http") ? path : Badges.server() + "/icon/" + path);
                 if (raw != null && remember(path, raw) != null) Net.save(cache, raw);
             }
         });

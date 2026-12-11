@@ -251,7 +251,8 @@ def act(body):
             return 403, {"error": "device"}
         target = str(said.get("target", ""))
         if op in ("look", "give", "take", "verdict", "gradient", "perk", "presentgive",
-                  "presenttake", "coinsgive", "fontgive", "fonttake", "setgradient", "presentsof") \
+                  "presenttake", "coinsgive", "fontgive", "fonttake", "setgradient", "presentsof",
+                  "framegive", "frametake") \
                 and not use["sane"](target):
             return 400, {"error": "target"}
         device_name = row[7]
@@ -445,6 +446,19 @@ def act(body):
             _log(db, row[1], op, "шрифт %s %s → %s" % (font, "выдан" if op == "fontgive" else "снят", target))
             db.commit()
             return 200, _look(db, target)
+        if op == "framegive" or op == "frametake":
+            frame = str(said.get("frame") or "")
+            if not db.execute("SELECT 1 FROM frame WHERE id = ?", (frame,)).fetchone():
+                return 400, {"error": "frame"}
+            if op == "framegive":
+                db.execute("INSERT OR IGNORE INTO frame_given (uid, frame, given_at)"
+                           " VALUES (?,?,?)", (target, frame, int(time.time())))
+            else:
+                db.execute("DELETE FROM frame_given WHERE uid = ? AND frame = ?", (target, frame))
+            db.commit()
+            _log(db, row[1], op, "рамка %s %s → %s" % (frame, "выдана" if op == "framegive" else "снята", target))
+            db.commit()
+            return 200, _look(db, target)
         if op == "setgradient":
             asked = said.get("colours")
             if not isinstance(asked, list) or not 2 <= len(asked) <= 5:
@@ -575,6 +589,8 @@ def _look(db, target):
         "name": owner[1] if owner else "",
         "coins": balance,
         "fonts": held_fonts,
+        "frames": [f for (f,) in db.execute(
+            "SELECT frame FROM frame_given WHERE uid = ? ORDER BY given_at", (target,))],
         "presents": _presents_of(db, target),
         "tilcayo": _tilcayo_kinds(db),
     }

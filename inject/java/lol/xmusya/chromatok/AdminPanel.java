@@ -172,6 +172,19 @@ final class AdminPanel {
                     () -> change(c, target, hasFont ? "fonttake" : "fontgive", "font", font.id, block));
         }
 
+        // avatar frames given by hand; a frame that comes with a badge stays with the badge
+        Set<String> heldFrames = new HashSet<>();
+        JSONArray framesWorn = look.optJSONArray("frames");
+        if (framesWorn != null) for (int i = 0; i < framesWorn.length(); i++) heldFrames.add(framesWorn.optString(i));
+        panel.section(Local.of("Рамки аватарки"));
+        for (final Frames.Frame frame : Frames.all()) {
+            if (frame == null || frame.id.length() == 0) continue;
+            if (frame.image != null && frame.image.startsWith(Badges.SERVER)) continue;
+            final boolean hasFrame = heldFrames.contains(frame.id);
+            panel.option(frame.title.length() > 0 ? frame.title : frame.id, hasFrame, false,
+                    () -> change(c, target, hasFrame ? "frametake" : "framegive", "frame", frame.id, block));
+        }
+
         // the tilcayos in the shop: take one away, or mint one in (past the limit)
         final JSONArray owned = look.optJSONArray("presents");
         final JSONArray kinds = look.optJSONArray("tilcayo");
@@ -589,6 +602,62 @@ final class AdminPanel {
                         MAIN.post(() -> fontSheet(c, target, fresh));
                     } catch (Throwable error) {
                         Diary.note("admin font: " + error);
+                        MAIN.post(() -> Screen.say(Text.ADMIN_FAILED));
+                    }
+                });
+            });
+        }
+        panel.quiet(Text.CLOSE, null).show();
+    }
+
+    /** An avatar frame for an id typed in on the admin page. */
+    static void frameById(final Context c) {
+        final Panel panel = Panel.with(c, Skin.remembered(c), Local.of("Рамка по ID"))
+                .text(Local.of("ID профиля — дальше список рамок."));
+        final android.widget.EditText who = panel.field(Local.of("ID профиля"));
+        who.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        panel.primaryKeepOpen(Local.of("Далее"), () -> {
+            final String target = who.getText().toString().trim();
+            if (!validUid(target)) { Screen.say(Local.of("Это не числовой ID")); return; }
+            panel.busy(true, null);
+            Net.away("admin look", () -> {
+                try {
+                    JSONObject look = AdminDevice.act("look", new JSONObject().put("target", target));
+                    MAIN.post(() -> { panel.close(); frameSheet(c, target, look); });
+                } catch (AdminDevice.Refused refused) {
+                    MAIN.post(() -> {
+                        panel.busy(false, null);
+                        if ("device".equals(refused.why)) approve(c, () -> frameById(c));
+                        else say(refused.why);
+                    });
+                } catch (Throwable error) {
+                    Diary.note("admin look: " + error);
+                    MAIN.post(() -> { panel.busy(false, Text.ADMIN_FAILED); });
+                }
+            });
+        });
+        panel.quiet(Text.CANCEL, null).show();
+    }
+
+    private static void frameSheet(final Context c, final String target, final JSONObject look) {
+        Panel panel = Panel.with(c, Skin.remembered(c), Local.of("Рамки аватарки"));
+        panel.subtitle(target);
+        Set<String> heldFrames = new HashSet<>();
+        JSONArray wornFrames = look.optJSONArray("frames");
+        if (wornFrames != null) for (int i = 0; i < wornFrames.length(); i++) heldFrames.add(wornFrames.optString(i));
+        panel.section(null);
+        for (final Frames.Frame frame : Frames.all()) {
+            if (frame == null || (frame.image != null && frame.image.startsWith(Badges.SERVER))) continue;
+            final boolean hasFrame = heldFrames.contains(frame.id);
+            panel.option(frame.title.length() > 0 ? frame.title : frame.id, hasFrame, false, () -> {
+                Net.away("admin frame", () -> {
+                    try {
+                        JSONObject fresh = AdminDevice.act(hasFrame ? "frametake" : "framegive",
+                                new JSONObject().put("target", target).put("frame", frame.id));
+                        Badges.refresh();
+                        MAIN.post(() -> frameSheet(c, target, fresh));
+                    } catch (Throwable error) {
+                        Diary.note("admin frame: " + error);
                         MAIN.post(() -> Screen.say(Text.ADMIN_FAILED));
                     }
                 });

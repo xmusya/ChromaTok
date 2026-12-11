@@ -113,30 +113,71 @@ public final class Feed {
     }
 
     /**
-     * Every post on the page from one author: a profile, not a recommendation.
+     * Every post on the page (bar a tail) from one author: a profile, not a
+     * recommendation.
      *
      * The items hook cannot see which screen asked for the page, but a
      * recommendations page is many authors and a profile page is one, and the
      * one case that matters -- a profile with a single, old video -- is read
-     * right by this too.
+     * right by this too. A profile page sometimes trails a few suggested
+     * videos from other people, so four in five from one author reads as a
+     * profile as well.
      */
     private static boolean singleAuthor(List items) {
         try {
-            String author = null;
+            java.util.Map<String, Integer> counts = new java.util.HashMap<>();
             int seen = 0;
             for (Object item : items) {
                 Object post = item instanceof Aweme ? item : NativeRead.get(item, "getAweme");
                 if (!(post instanceof Aweme)) continue;
-                String uid = ((Aweme) post).getAuthorUid();
+                String uid = authorUid(post);
                 if (uid == null || uid.length() == 0) continue;
-                if (author == null) author = uid;
-                else if (!author.equals(uid)) return false;
+                Integer n = counts.get(uid);
+                counts.put(uid, n == null ? 1 : n + 1);
                 seen++;
             }
-            return seen > 0;
+            if (seen == 0) return false;
+            int top = 0;
+            for (Integer n : counts.values()) if (n != null && n > top) top = n;
+            return top == seen || (seen >= 5 && top * 5 >= seen * 4);
         } catch (Throwable ignored) {
             return false;
         }
+    }
+
+    /**
+     * The author's id, every way a post will give it up.
+     *
+     * Reading only the compiled stub's getter was the first version of
+     * `singleAuthor`, and a profile page whose posts answer it with nothing
+     * read as a recommendation page -- the date filter then kept cutting --
+     * so the author model itself is asked next, uid first and the names it
+     * goes by in a profile after.
+     */
+    private static String authorUid(Object post) {
+        try {
+            String uid = ((Aweme) post).getAuthorUid();
+            if (uid != null && uid.length() > 0) return uid;
+        } catch (Throwable ignored) {
+        }
+        try {
+            String uid = NativeRead.string(NativeRead.get(post, "getAuthorUid"));
+            if (uid != null && uid.length() > 0) return uid;
+        } catch (Throwable ignored) {
+        }
+        try {
+            Object author = NativeRead.get(post, "getAuthor");
+            if (author != null) {
+                String uid = NativeRead.string(NativeRead.get(author, "getUid"));
+                if (uid != null && uid.length() > 0) return uid;
+                uid = NativeRead.string(NativeRead.get(author, "getUniqueId"));
+                if (uid != null && uid.length() > 0) return uid;
+                uid = NativeRead.string(NativeRead.get(author, "getSecUid"));
+                if (uid != null && uid.length() > 0) return uid;
+            }
+        } catch (Throwable ignored) {
+        }
+        return "";
     }
 
     /** Whether this post is one the person asked not to see. */
@@ -244,7 +285,11 @@ public final class Feed {
         boolean dated=FeedDates.active();
         // a profile page keeps all its videos unless the person said otherwise:
         // dating a quiet profile away leaves it with nothing to show
-        if (dated && !FeedDates.inProfiles() && singleAuthor(items)) dated=false;
+        if (dated && !FeedDates.inProfiles()) {
+            boolean profile=singleAuthor(items);
+            Diary.note("dates: page of "+items.size()+" profile="+profile);
+            if (profile) dated=false;
+        }
         if (!ads && !live && !photos && !stories && !suggestions && !authors && !others && !dated) {
             return Plugins.feed(items);
         }

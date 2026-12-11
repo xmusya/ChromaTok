@@ -327,6 +327,9 @@ public class SettingsActivity extends Activity {
         byId.addView(line());
         byId.addView(actionRow("text_fields", Local.of("Шрифт по ID"),
                 Local.of("Выдать или снять шрифт ника"), () -> AdminPanel.fontById(this)));
+        byId.addView(line());
+        byId.addView(actionRow("account_circle", Local.of("Рамка по ID"),
+                Local.of("Выдать или снять рамку аватарки"), () -> AdminPanel.frameById(this)));
         column.addView(wrap(byId));
 
         column.addView(section(Local.of("Люди и устройства")));
