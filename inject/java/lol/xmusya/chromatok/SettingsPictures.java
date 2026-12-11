@@ -518,7 +518,7 @@ final class SettingsPictures {
             pictures = new Bitmap[worn.length];
             for (int i = 0; i < worn.length; i++) {
                 if (worn[i] != null && worn[i].image != null && worn[i].image.length() > 0)
-                    pictures[i] = Badges.picture(context, worn[i].image);
+                    pictures[i] = Badges.picture(context, worn[i]);
             }
         }
 

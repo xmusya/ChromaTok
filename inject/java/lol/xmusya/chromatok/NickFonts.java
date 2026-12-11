@@ -42,25 +42,34 @@ final class NickFonts {
     private static volatile long ownUntil;
 
     static void learn(JSONObject root) {
+        learn(root, false, false);
+    }
+
+    static void learn(JSONObject root, boolean merge, boolean margy) {
         try {
             JSONArray list = root.optJSONArray("fonts");
             if (list != null) {
-                Map<String, Font> built = new LinkedHashMap<>();
+                Map<String, Font> built = merge ? new LinkedHashMap<>(fonts) : new LinkedHashMap<>();
                 for (int i = 0; i < list.length(); i++) {
                     JSONObject one = list.optJSONObject(i);
                     if (one == null) continue;
                     String id = one.optString("id", "");
-                    if (id.isEmpty()) continue;
-                    built.put(id, new Font(id, localised(one), one.optString("file", ""), (float) one.optDouble("scale", 1.0)));
+                    if (id.isEmpty() || (merge && built.containsKey(id))) continue;
+                    String file = one.optString("file", "");
+                    if (margy && !file.isEmpty() && !file.startsWith("http")) {
+                        file = Badges.fontUrl(file, true);
+                    }
+                    built.put(id, new Font(id, localised(one), file, (float) one.optDouble("scale", 1.0)));
                 }
                 fonts = built;
             }
             JSONObject who = root.optJSONObject("nick_fonts");
-            Map<String, String> said = new HashMap<>();
+            Map<String, String> said = merge ? new HashMap<>(worn) : new HashMap<>();
             if (who != null) {
                 java.util.Iterator<String> keys = who.keys();
                 while (keys.hasNext()) {
                     String uid = keys.next();
+                    if (merge && said.containsKey(uid)) continue;
                     said.put(uid, who.optString(uid, ""));
                 }
             }
@@ -144,7 +153,7 @@ final class NickFonts {
         Net.away("nick font", () -> {
             try {
                 String bare = font.file.contains("?") ? font.file.substring(0, font.file.indexOf('?')) : font.file;
-                byte[] raw = Net.bytes(Badges.server() + "/font/" + bare);
+                byte[] raw = Net.bytes(bare.startsWith("http") ? bare : Badges.fontUrl(bare, false));
                 if (raw != null && raw.length > 1000) {
                     File dir = file.getParentFile();
                     if (dir != null) dir.mkdirs();

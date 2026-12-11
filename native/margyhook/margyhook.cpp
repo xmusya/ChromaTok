@@ -99,7 +99,7 @@ int probe_shadowhook() {
 }
 
 extern "C" JNIEXPORT jint JNICALL
-Java_cat_narezany_margyt_Lsp_start(JNIEnv *env, jclass) {
+Java_lol_xmusya_chromatok_Lsp_start(JNIEnv *env, jclass) {
     if (state == 1 || state == -3) return state;
     if (!bind_shadowhook()) {
         state = -1;
@@ -132,19 +132,19 @@ Java_cat_narezany_margyt_Lsp_start(JNIEnv *env, jclass) {
 }
 
 extern "C" JNIEXPORT jobject JNICALL
-Java_cat_narezany_margyt_Lsp_hook(JNIEnv *env, jclass, jobject target, jobject hooker, jobject callback) {
+Java_lol_xmusya_chromatok_Lsp_hook(JNIEnv *env, jclass, jobject target, jobject hooker, jobject callback) {
     if (state != 1) return nullptr;
     return lsplant::Hook(env, target, hooker, callback);
 }
 
 extern "C" JNIEXPORT jboolean JNICALL
-Java_cat_narezany_margyt_Lsp_unhook(JNIEnv *env, jclass, jobject target) {
+Java_lol_xmusya_chromatok_Lsp_unhook(JNIEnv *env, jclass, jobject target) {
     if (state != 1) return JNI_FALSE;
     return lsplant::UnHook(env, target) ? JNI_TRUE : JNI_FALSE;
 }
 
 extern "C" JNIEXPORT jboolean JNICALL
-Java_cat_narezany_margyt_Lsp_deoptimize(JNIEnv *env, jclass, jobject method) {
+Java_lol_xmusya_chromatok_Lsp_deoptimize(JNIEnv *env, jclass, jobject method) {
     if (state != 1) return JNI_FALSE;
     return lsplant::Deoptimize(env, method) ? JNI_TRUE : JNI_FALSE;
 }

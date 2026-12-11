@@ -1144,6 +1144,7 @@ public class SettingsActivity extends Activity {
                                 : "Серверы: ChromaTok + MargyT"));
                         renderPage();
                     }));
+            badges.addView(line());
             badges.addView(actionRow("contrast", Local.of("Затемнение MargyT"),
                     Math.round(Badges.dimLevel() * 100) + "%", () -> {
                         float[] steps = {1f, 0.85f, 0.7f, 0.55f};
@@ -1155,6 +1156,7 @@ public class SettingsActivity extends Activity {
                         Badges.setDim(next);
                         renderPage();
                     }));
+            badges.addView(line());
             badges.addView(mineHead());
             if (mineOpen) badges.addView(appear(mineRows()));
             if (AdminPanel.owner()) {
@@ -3177,7 +3179,7 @@ public class SettingsActivity extends Activity {
             return view;
         }
         android.graphics.Bitmap picture = badge.image.length() == 0
-                ? null : Badges.picture(this, badge.image);
+                ? null : Badges.picture(this, badge);
         if (picture != null) {
             view.setImageBitmap(picture);
         } else {
@@ -3185,8 +3187,9 @@ public class SettingsActivity extends Activity {
             // which is the same thing it is drawn as beside a name
             view.setImageBitmap(Badges.note());
         }
-        if (badge.colour != 0) {
-            view.setColorFilter(Badges.ink(badge, badge.colour), android.graphics.PorterDuff.Mode.SRC_IN);
+        if (badge.colour != 0 || (badge.margy && picture == null)) {
+            view.setColorFilter(Badges.ink(badge, 0xFF8DD1B0),
+                    android.graphics.PorterDuff.Mode.SRC_IN);
         }
         return view;
     }

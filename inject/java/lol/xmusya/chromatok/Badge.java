@@ -537,7 +537,7 @@ public final class Badge {
     }
 
     static Drawable gift(android.content.Context context, Badges.Badge badge) {
-        Bitmap bitmap = badge.image.length() == 0 ? null : Badges.picture(context, badge.image);
+        Bitmap bitmap = badge.image.length() == 0 ? null : Badges.picture(context, badge);
         return new GiftPicture(badge, bitmap);
     }
 
@@ -545,7 +545,7 @@ public final class Badge {
         if (badge.gift != null) return gift(view.getContext(), badge);
         try {
             Bitmap bitmap = badge.image.length() == 0
-                    ? null : Badges.picture(view.getContext(), badge.image);
+                    ? null : Badges.picture(view.getContext(), badge);
             Drawable drawable;
             if (bitmap != null) {
                 drawable = new BitmapDrawable(view.getResources(), bitmap);
@@ -557,7 +557,7 @@ public final class Badge {
                 if (own == null) return null;
                 drawable = own.getConstantState() == null
                         ? own : own.getConstantState().newDrawable().mutate();
-                drawable.setColorFilter(badge.colour != 0 ? badge.colour : MINT,
+                drawable.setColorFilter(Badges.ink(badge, MINT),
                         PorterDuff.Mode.SRC_IN);
             }
             return drawable;
@@ -577,7 +577,7 @@ public final class Badge {
 
     private static Drawable picture(TextView view, Badges.Badge badge) {
         Bitmap bitmap = badge.image.length() == 0
-                ? null : Badges.picture(view.getContext(), badge.image);
+                ? null : Badges.picture(view.getContext(), badge);
 
         Drawable drawable;
         if (badge.gift != null) {
@@ -590,7 +590,7 @@ public final class Badge {
             if (own == null) return null;
             drawable = own.getConstantState() == null
                     ? own : own.getConstantState().newDrawable().mutate();
-            drawable.setColorFilter(badge.colour != 0 ? badge.colour : MINT,
+            drawable.setColorFilter(Badges.ink(badge, MINT),
                     PorterDuff.Mode.SRC_IN);
         }
 
@@ -663,7 +663,7 @@ public final class Badge {
             int[] made = new int[Math.max(2, hidden.size())];
             for (int i = 0; i < made.length; i++) {
                 Badges.Badge one = hidden.get(Math.min(i, hidden.size() - 1));
-                made[i] = one.colour != 0 ? one.colour | 0xFF000000 : MINT;
+                made[i] = Badges.ink(one, MINT) | 0xFF000000;
             }
             colours = made;
         }
