@@ -27,10 +27,10 @@ import java.util.*;
 public class SharedPreferences {
  public final Map<String,Object> data=new HashMap<>();
  public boolean contains(String k){return data.containsKey(k);}
- public String getString(String k,String d){Object v=data.get(k);return v instanceof String?(String)v:d;}
- public int getInt(String k,int d){Object v=data.get(k);return v instanceof Integer?(Integer)v:d;}
- public float getFloat(String k,float d){Object v=data.get(k);return v instanceof Float?(Float)v:d;}
- public boolean getBoolean(String k,boolean d){Object v=data.get(k);return v instanceof Boolean?(Boolean)v:d;}
+ public String getString(String k,String d){Object v=data.get(k);if(v!=null&&!(v instanceof String))throw new ClassCastException();return v!=null?(String)v:d;}
+ public int getInt(String k,int d){Object v=data.get(k);if(v!=null&&!(v instanceof Integer))throw new ClassCastException();return v!=null?(Integer)v:d;}
+ public float getFloat(String k,float d){Object v=data.get(k);if(v!=null&&!(v instanceof Float))throw new ClassCastException();return v!=null?(Float)v:d;}
+ public boolean getBoolean(String k,boolean d){Object v=data.get(k);if(v!=null&&!(v instanceof Boolean))throw new ClassCastException();return v!=null?(Boolean)v:d;}
  public Editor edit(){return new Editor();}
  public class Editor {
   public Editor putString(String k,String v){data.put(k,v);return this;}
@@ -203,17 +203,38 @@ HARNESS = r'''package lol.xmusya.chromatok;
 import org.json.*;
 import java.nio.charset.StandardCharsets;
 
-public class DualServerTest {
- static void check(boolean ok, String msg) {
-  if (!ok) throw new AssertionError(msg);
- }
+ public class DualServerTest {
+  static void check(boolean ok, String msg) {
+   if (!ok) throw new AssertionError(msg);
+  }
+  static void resetModeCache() throws Exception {
+   java.lang.reflect.Field f = Badges.class.getDeclaredField("cachedMode");
+   f.setAccessible(true);
+   f.set(null, null);
+  }
 
- public static void main(String[] args) throws Exception {
-  android.content.Context ctx = new android.content.Context();
-  ctx.prefs.edit().putString("api_url", "https://chroma.example.com").putInt("server_mode", Badges.BOTH).putFloat("margy_dim", 0.85f).apply();
-  Margy.ctx = ctx;
+  public static void main(String[] args) throws Exception {
+   android.content.Context ctx = new android.content.Context();
+   ctx.prefs.edit().putString("api_url", "https://chroma.example.com").putInt("server_mode", Badges.BOTH).putFloat("margy_dim", 0.85f).apply();
+   Margy.ctx = ctx;
 
-  check(Badges.serverMode() == Badges.BOTH, "server_mode key preserved");
+   check(Badges.serverMode() == Badges.BOTH, "server_mode key preserved");
+
+   // Legacy string and server_margy values must survive without resetting to Both
+   ctx.prefs.edit().putString("server_mode", "chromatok").apply();
+   resetModeCache();
+   check(Badges.serverMode() == Badges.CHROMATOK, "string chromatok parsed");
+   ctx.prefs.edit().putString("server_mode", "margyt").apply();
+   resetModeCache();
+   check(Badges.serverMode() == Badges.MARGYT, "string margyt parsed");
+   ctx.prefs.edit().remove("server_mode").putBoolean("server_margy", false).apply();
+   resetModeCache();
+   check(Badges.serverMode() == Badges.CHROMATOK, "legacy server_margy=false -> chromatok");
+   ctx.prefs.edit().remove("server_mode").putBoolean("server_margy", true).apply();
+   resetModeCache();
+   check(Badges.serverMode() == Badges.BOTH, "legacy server_margy=true -> both");
+   ctx.prefs.edit().putInt("server_mode", Badges.BOTH).apply();
+   resetModeCache();
   check(Math.abs(Badges.dimLevel() - 0.85f) < 0.01f, "margy_dim key preserved");
   check(Badges.hasSeparateChromaServer(), "separate chroma server");
   check(Badges.iconUrl("a.png", false).equals("https://chroma.example.com/icon/a.png"), "chroma icon url");
