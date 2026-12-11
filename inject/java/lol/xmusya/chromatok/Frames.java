@@ -94,6 +94,10 @@ public final class Frames {
 
     // ------------------------------------------------------- what the server says
 
+    static void learn(JSONObject root) {
+        learn(root, false, false);
+    }
+
     /**
      * What the server says about frames. `merge` lays MargyT's list over ours
      * rather than replacing it -- ours keep their frames and who wears them --
@@ -476,7 +480,12 @@ public final class Frames {
 
     private static final Map<String, Bitmap> art = new HashMap<>();
 
-    static void trimMemory() { synchronized (art) { art.clear(); } }
+    static void trimMemory() {
+        synchronized (art) {
+            art.clear();
+            asked.clear();
+        }
+    }
     private static final Map<String, Long> asked = new HashMap<>();
 
     /** The frame's picture, untouched: unlike a badge's it keeps its margin, the size depends on it. */
@@ -494,7 +503,7 @@ public final class Frames {
         Net.away("frame picture", () -> {
             byte[] raw = Net.read(cache);
             if (raw == null || remember(path, raw) == null) {
-                raw = Net.bytes(path.startsWith("http") ? path : Badges.server() + "/icon/" + path);
+                raw = Net.bytes(path.startsWith("http") ? path : Badges.iconUrl(path, false));
                 if (raw != null && remember(path, raw) != null) Net.save(cache, raw);
             }
         });
@@ -503,6 +512,9 @@ public final class Frames {
 
     private static Bitmap remember(String path, byte[] raw) {
         Bitmap bitmap = BitmapFactory.decodeByteArray(raw, 0, raw.length);
+        if (bitmap != null && path.startsWith(Badges.SERVER) && Badges.dimLevel() < 0.99f) {
+            bitmap = Badges.dimBitmap(bitmap, Badges.dimLevel());
+        }
         if (bitmap != null) synchronized (art) { art.put(path, bitmap); }
         return bitmap;
     }

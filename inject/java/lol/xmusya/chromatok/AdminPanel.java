@@ -136,7 +136,7 @@ final class AdminPanel {
             if (badge.margy) continue;
             final boolean has = held.contains(badge.id);
             String title = badge.title != null && badge.title.length() > 0 ? badge.title : badge.id;
-            panel.option(title, has, false, Badges.picture(c, badge.image),
+            panel.option(title, has, false, Badges.picture(c, badge),
                     Badges.ink(badge, badge.colour),
                     () -> change(c, target, has ? "take" : "give", "badge", badge.id, block));
         }

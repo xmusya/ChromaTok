@@ -45,11 +45,20 @@ public final class Badges {
      * service instead, and it answers with the same shape the file had.
      */
     public static final String SERVER = "https://margy.narez.xyz/api";
+    public static final int BOTH = 0;
+    public static final int CHROMATOK = 1;
+    public static final int MARGYT = 2;
+
+    private static final String KEY_MODE = "server_mode";
+    private static final String KEY_DIM = "margy_dim";
+    private static final float[] DIM_STEPS = {1f, 0.85f, 0.7f, 0.55f};
 
     /** The light config on GitHub: where the important server lives right now (its tunnel address moves). */
     private static final String CONFIG = "https://raw.githubusercontent.com/xmusya/ChromaTok/main/server-config.json";
 
     private static volatile String api;
+    private static volatile Integer cachedMode;
+    private static volatile Float cachedDim;
 
     /** Where the badge service is: the address from the GitHub config when one was read, else the original server. */
     public static String server() {
@@ -64,9 +73,158 @@ public final class Badges {
         return SERVER;
     }
 
+    private static String trimSlash(String url) {
+        String out = url == null ? "" : url;
+        while (out.endsWith("/")) out = out.substring(0, out.length() - 1);
+        return out;
+    }
+
+    static boolean hasSeparateChromaServer() {
+        return !trimSlash(server()).equals(trimSlash(SERVER));
+    }
+
+    public static String iconUrl(String path, boolean fromMargyt) {
+        if (path != null && (path.startsWith("http://") || path.startsWith("https://"))) return path;
+        return trimSlash(fromMargyt ? SERVER : server()) + "/icon/" + path;
+    }
+
+    public static String fontUrl(String bare, boolean fromMargyt) {
+        if (bare != null && (bare.startsWith("http://") || bare.startsWith("https://"))) return bare;
+        return trimSlash(fromMargyt ? SERVER : server()) + "/font/" + bare;
+    }
+
+    public static int serverMode() {
+        Integer known = cachedMode;
+        if (known != null) return known;
+        int mode = BOTH;
+        try {
+            Context context = Margy.context();
+            if (context != null) {
+                android.content.SharedPreferences prefs = context.getSharedPreferences(Margy.PREFS, Context.MODE_PRIVATE);
+                if (prefs.contains(KEY_MODE)) {
+                    mode = prefs.getInt(KEY_MODE, BOTH);
+                } else if (prefs.contains("badge_server_mode")) {
+                    mode = prefs.getInt("badge_server_mode", BOTH);
+                    prefs.edit().putInt(KEY_MODE, mode).remove("badge_server_mode").apply();
+                }
+            }
+        } catch (Throwable ignored) {}
+        if (mode < BOTH || mode > MARGYT) mode = BOTH;
+        cachedMode = mode;
+        return mode;
+    }
+
+    public static void setServerMode(int mode) {
+        if (mode < BOTH || mode > MARGYT) mode = BOTH;
+        cachedMode = mode;
+        ownFrom = null;
+        try {
+            Context context = Margy.context();
+            if (context != null) {
+                context.getSharedPreferences(Margy.PREFS, Context.MODE_PRIVATE)
+                        .edit().putInt(KEY_MODE, mode).apply();
+                applyCached(context);
+                refresh(context);
+            }
+        } catch (Throwable ignored) {}
+        told();
+    }
+
+    static String serverModeName() {
+        int mode = serverMode();
+        if (mode == CHROMATOK) return "ChromaTok";
+        if (mode == MARGYT) return "MargyT";
+        return "ChromaTok + MargyT";
+    }
+
+    static float dimLevel() {
+        Float known = cachedDim;
+        if (known != null) return known;
+        float dim = 0.85f;
+        try {
+            Context context = Margy.context();
+            if (context != null) {
+                android.content.SharedPreferences prefs = context.getSharedPreferences(Margy.PREFS, Context.MODE_PRIVATE);
+                if (prefs.contains(KEY_DIM)) {
+                    try {
+                        dim = prefs.getFloat(KEY_DIM, 0.85f);
+                    } catch (ClassCastException legacyInt) {
+                        dim = prefs.getInt(KEY_DIM, 85) / 100f;
+                    }
+                } else if (prefs.contains("margyt_dim")) {
+                    dim = prefs.getInt("margyt_dim", 85) / 100f;
+                    prefs.edit().putFloat(KEY_DIM, normalizeDim(dim)).remove("margyt_dim").apply();
+                }
+            }
+        } catch (Throwable ignored) {}
+        dim = normalizeDim(dim);
+        cachedDim = dim;
+        return dim;
+    }
+
+    static void setDim(float level) {
+        float dim = normalizeDim(level);
+        cachedDim = dim;
+        try {
+            Context context = Margy.context();
+            if (context != null) {
+                context.getSharedPreferences(Margy.PREFS, Context.MODE_PRIVATE)
+                        .edit().putFloat(KEY_DIM, dim).apply();
+            }
+        } catch (Throwable ignored) {}
+        reapplyDim();
+        Frames.trimMemory();
+        told();
+    }
+
+    private static float normalizeDim(float level) {
+        for (float step : DIM_STEPS) {
+            if (Math.abs(step - level) < 0.04f) return step;
+        }
+        return 0.85f;
+    }
+
+    static int dimColour(int argb, float level) {
+        if (argb == 0 || level >= 0.99f) return argb;
+        float f = Math.max(0f, Math.min(1f, level));
+        int r = Math.round(((argb >> 16) & 0xFF) * f);
+        int g = Math.round(((argb >> 8) & 0xFF) * f);
+        int b = Math.round((argb & 0xFF) * f);
+        return (argb & 0xFF000000) | (r << 16) | (g << 8) | b;
+    }
+
+    static int ink(Badge badge, int fallback) {
+        if (badge == null) return fallback;
+        int base = badge.rawColour != 0 ? badge.rawColour : fallback;
+        return badge.margy ? dimColour(base, dimLevel()) : base;
+    }
+
+    static Bitmap dimBitmap(Bitmap src, float level) {
+        if (src == null || level >= 0.99f) return src;
+        int v = Math.max(0, Math.min(255, Math.round(255f * Math.max(0f, Math.min(1f, level)))));
+        Bitmap out = Bitmap.createBitmap(src.getWidth(), src.getHeight(), Bitmap.Config.ARGB_8888);
+        android.graphics.Canvas canvas = new android.graphics.Canvas(out);
+        android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG);
+        paint.setColorFilter(new android.graphics.LightingColorFilter((v << 16) | (v << 8) | v, 0));
+        canvas.drawBitmap(src, 0, 0, paint);
+        return out;
+    }
+
+    private static void reapplyDim() {
+        float dim = dimLevel();
+        for (Badge badge : numbered) {
+            if (badge != null && badge.margy && badge.rawColour != 0) {
+                badge.colour = dimColour(badge.rawColour, dim);
+            }
+        }
+        synchronized (dimmedPictures) {
+            dimmedPictures.clear();
+        }
+    }
+
     private static String source() { return server() + "/badges"; }
 
-    private static String files() { return server() + "/icon/"; }
+    private static String margytSource() { return trimSlash(SERVER) + "/badges"; }
 
     private static void fetchConfig(android.content.Context context) {
         try {
@@ -89,7 +247,10 @@ public final class Badges {
     public static final class Badge {
         public final String id;
         public final String image;
-        public final int colour;
+        public volatile int colour;
+        public final int rawColour;
+        public final boolean margy;
+        public final boolean fromMargyt;
         public final String title;
         public final String text;
         public final String button;
@@ -97,9 +258,16 @@ public final class Badges {
         int giftTop, giftBottom;
 
         Badge(String id, String image, int colour, String title, String text, String button) {
+            this(id, image, colour, title, text, button, false);
+        }
+
+        Badge(String id, String image, int colour, String title, String text, String button, boolean fromMargyt) {
             this.id = id;
             this.image = image;
-            this.colour = colour;
+            this.rawColour = colour;
+            this.fromMargyt = fromMargyt;
+            this.margy = fromMargyt;
+            this.colour = fromMargyt && colour != 0 ? dimColour(colour, dimLevel()) : colour;
             this.title = title;
             this.text = text;
             this.button = button;
@@ -314,11 +482,8 @@ public static final String KEY = "badges_on";
         if (started) return;
         started = true;
 
-        byte[] cached = Net.read(file(context));
-        if (cached != null) {
-            apply(cached, false);
-            prefetch(context);
-        }
+        applyCached(context);
+        prefetch(context);
 
         final Handler handler = new Handler(Looper.getMainLooper());
         final Context application = context.getApplicationContext();
@@ -332,8 +497,18 @@ public static final String KEY = "badges_on";
         });
     }
 
+    private static void applyCached(Context context) {
+        byte[] chroma = Net.read(chromaFile(context));
+        if (chroma == null) chroma = Net.read(file(context));
+        byte[] margyt = Net.read(margytFile(context));
+        if (chroma != null || margyt != null) {
+            apply(chroma, margyt, false);
+        }
+    }
+
     /** What the server said last time, so it need not say it again. */
     private static volatile String tag;
+    private static volatile String margytTag;
 
     /** Ask the server again now, after something of ours changed there. */
     static void refresh() {
@@ -349,12 +524,37 @@ public static final String KEY = "badges_on";
                 // most of the time -- so asking every two minutes costs a few
                 // hundred bytes rather than the whole list.
                 fetchConfig(context);
-                Net.Answer said = Net.fetch(source(), tag);
-                if (said == null || said.unchanged) return;
-                tag = said.tag;
-                if (said.body == null) return;
-                if (apply(said.body, true)) {
-                    Net.save(file(context), said.body);
+                int mode = serverMode();
+                boolean wantChroma = mode != MARGYT;
+                boolean wantMargyt = mode == MARGYT || (mode == BOTH && hasSeparateChromaServer());
+
+                boolean changed = false;
+                byte[] chroma = Net.read(chromaFile(context));
+                if (chroma == null) chroma = Net.read(file(context));
+                if (wantChroma) {
+                    Net.Answer said = Net.fetch(source(), tag);
+                    if (said != null && !said.unchanged && said.body != null) {
+                        tag = said.tag;
+                        chroma = said.body;
+                        Net.save(chromaFile(context), chroma);
+                        Net.save(file(context), chroma);
+                        changed = true;
+                    }
+                }
+
+                byte[] margyt = Net.read(margytFile(context));
+                if (wantMargyt) {
+                    Net.Answer said = Net.fetch(margytSource(), margytTag);
+                    if (said != null && !said.unchanged && said.body != null) {
+                        margytTag = said.tag;
+                        margyt = said.body;
+                        Net.save(margytFile(context), margyt);
+                        changed = true;
+                    }
+                }
+
+                if (!changed && numbered.length > 0) return;
+                if (apply(chroma, margyt, changed)) {
                     prefetch(context);
                     Diary.note("badges: " + known.size() + " accounts, "
                             + numbered.length + " badges");
@@ -419,10 +619,20 @@ public static final String KEY = "badges_on";
         try {
             for (Badge badge : numbered) {
                 if (badge != null && badge.image.length() > 0) {
-                    picture(context, badge.image);
+                    picture(context, badge);
                 }
             }
         } catch (Throwable ignored) {
+        }
+    }
+
+    private static JSONObject parseRoot(byte[] json) {
+        if (json == null) return null;
+        try {
+            JSONObject root = new JSONObject(new String(json, "UTF-8"));
+            return root.optJSONArray("badges") != null ? root : null;
+        } catch (Throwable ignored) {
+            return null;
         }
     }
 
@@ -434,36 +644,87 @@ public static final String KEY = "badges_on";
      * after it was not.
      */
     private static boolean apply(byte[] json, boolean live) {
+        return apply(json, null, live);
+    }
+
+    static boolean apply(byte[] chromaJson, byte[] margytJson, boolean live) {
         try {
-            JSONObject root = new JSONObject(new String(json, "UTF-8"));
-            JSONArray list = root.optJSONArray("badges");
-            if (list == null) return false;
-            long until = root.optLong("free_until", 0);
-            long now = root.optLong("now", 0);
+            int mode = serverMode();
+            JSONObject chroma = mode == MARGYT ? null : parseRoot(chromaJson);
+            JSONObject margyt = (mode == CHROMATOK || (mode == BOTH && !hasSeparateChromaServer()))
+                    ? null : parseRoot(margytJson);
+            if (chroma == null && margyt == null) return false;
+
+            JSONObject clock = chroma != null ? chroma : margyt;
+            long until = clock.optLong("free_until", 0);
+            long now = clock.optLong("now", 0);
             if (live && until > 0 && now > 0) {
                 freeUntil = until;
                 serverNow = now;
                 readAt = android.os.SystemClock.elapsedRealtime();
             }
 
-            Looks.learn(root);
-            Frames.learn(root);
-            NickFonts.learn(root);
+            Map<String, java.util.List<Badge>> built = new HashMap<String, java.util.List<Badge>>();
+            java.util.LinkedHashMap<Badge, Boolean> distinct = new java.util.LinkedHashMap<Badge, Boolean>();
+            java.util.Set<String> seenIds = new java.util.HashSet<String>();
+            Map<String, JSONArray> orders = new HashMap<String, JSONArray>();
+            Map<String, Verdict> said = new HashMap<String, Verdict>();
 
-            Map<String, java.util.List<Badge>> built =
-                    new HashMap<String, java.util.List<Badge>>();
-            java.util.LinkedHashMap<Badge, Boolean> distinct =
-                    new java.util.LinkedHashMap<Badge, Boolean>();
+            if (chroma != null) readRoot(chroma, false, false, built, distinct, seenIds, orders, said);
+            if (margyt != null) readRoot(margyt, chroma != null, true, built, distinct, seenIds, orders, said);
+
+            Badge[] order = new Badge[Math.min(distinct.size(), MOST)];
+            int at = 0;
+            for (Badge badge : distinct.keySet()) {
+                if (at == order.length) break;
+                order[at++] = badge;
+            }
+
+            for (Map.Entry<String, JSONArray> entry : orders.entrySet()) {
+                java.util.List<Badge> theirs = built.get(entry.getKey());
+                if (theirs != null) arrange(theirs, entry.getValue());
+            }
+            Map<String, Badge[]> settled = new HashMap<String, Badge[]>(built.size());
+            for (Map.Entry<String, java.util.List<Badge>> entry : built.entrySet()) {
+                settled.put(entry.getKey(), entry.getValue().toArray(new Badge[0]));
+            }
+
+            numbered = order;
+            known = settled;
+            verdicts = said;
+            return true;
+        } catch (Throwable error) {
+            Diary.note("badges: unreadable, keeping the last ones -- " + error);
+            return false;
+        }
+    }
+
+    private static void readRoot(JSONObject root, boolean merge, boolean margy,
+                                 Map<String, java.util.List<Badge>> built,
+                                 java.util.LinkedHashMap<Badge, Boolean> distinct,
+                                 java.util.Set<String> seenIds,
+                                 Map<String, JSONArray> orders,
+                                 Map<String, Verdict> verdictsOut) {
+        Looks.learn(root, merge);
+        Frames.learn(root, merge, margy);
+        NickFonts.learn(root, merge, margy);
+
+        JSONArray list = root.optJSONArray("badges");
+        if (list != null) {
             for (int i = 0; i < list.length(); i++) {
                 JSONObject one = list.optJSONObject(i);
                 if (one == null) continue;
+                String id = one.optString("id", "badge" + i);
+                if (merge && seenIds.contains(id)) continue;
+                seenIds.add(id);
                 Badge badge = new Badge(
-                        one.optString("id", "badge" + i),
+                        id,
                         one.optString("image", ""),
                         colour(one.optString("colour", "")),
                         localised(one, "title"),
                         localised(one, "text"),
-                        buttonLabel(one));
+                        buttonLabel(one),
+                        margy);
                 JSONObject gift = one.optJSONObject("present");
                 if (gift != null) {
                     badge.gift = gift;
@@ -485,46 +746,28 @@ public static final String KEY = "badges_on";
                     if (!theirs.contains(badge)) theirs.add(badge);
                 }
             }
-            Badge[] order = new Badge[Math.min(distinct.size(), MOST)];
-            int at = 0;
-            for (Badge badge : distinct.keySet()) {
-                if (at == order.length) break;
-                order[at++] = badge;
-            }
+        }
 
-            JSONObject orders = root.optJSONObject("order");
-            if (orders != null) {
-                java.util.Iterator<String> who = orders.keys();
-                while (who.hasNext()) {
-                    String uid = who.next();
-                    java.util.List<Badge> theirs = built.get(uid);
-                    JSONArray ids = orders.optJSONArray(uid);
-                    if (theirs != null && ids != null) arrange(theirs, ids);
-                }
+        JSONObject rootOrders = root.optJSONObject("order");
+        if (rootOrders != null) {
+            java.util.Iterator<String> who = rootOrders.keys();
+            while (who.hasNext()) {
+                String uid = who.next();
+                if (merge && orders.containsKey(uid)) continue;
+                JSONArray ids = rootOrders.optJSONArray(uid);
+                if (ids != null) orders.put(uid, ids);
             }
-            Map<String, Badge[]> settled = new HashMap<String, Badge[]>(built.size());
-            for (Map.Entry<String, java.util.List<Badge>> entry : built.entrySet()) {
-                settled.put(entry.getKey(), entry.getValue().toArray(new Badge[0]));
-            }
+        }
 
-            Map<String, Verdict> said = new HashMap<String, Verdict>();
-            JSONObject marks = root.optJSONObject("verdicts");
-            if (marks != null) {
-                java.util.Iterator<String> keys = marks.keys();
-                while (keys.hasNext()) {
-                    String uid = keys.next();
-                    JSONObject one = marks.optJSONObject(uid);
-                    if (one != null) said.put(uid, new Verdict(one.optBoolean("good", true), one.optString("reason", "")));
-                }
+        JSONObject marks = root.optJSONObject("verdicts");
+        if (marks != null) {
+            java.util.Iterator<String> keys = marks.keys();
+            while (keys.hasNext()) {
+                String uid = keys.next();
+                if (merge && verdictsOut.containsKey(uid)) continue;
+                JSONObject one = marks.optJSONObject(uid);
+                if (one != null) verdictsOut.put(uid, new Verdict(one.optBoolean("good", true), one.optString("reason", "")));
             }
-
-            numbered = order;
-            known = settled;
-            verdicts = said;
-            return true;
-        } catch (Throwable error) {
-            Diary.note("badges: unreadable, keeping the last ones -- " + error);
-            return false;
         }
     }
 
@@ -560,15 +803,29 @@ public static final String KEY = "badges_on";
         return new File(context.getFilesDir(), "margyt/badges.json");
     }
 
+    private static File chromaFile(Context context) {
+        return new File(context.getFilesDir(), "margyt/badges_chroma.json");
+    }
+
+    private static File margytFile(Context context) {
+        return new File(context.getFilesDir(), "margyt/badges_margyt.json");
+    }
+
     // -------------------------------------------------------- their pictures
 
     private static final Map<String, Bitmap> pictures = new HashMap<String, Bitmap>();
+    private static final Map<String, Bitmap> dimmedPictures = new HashMap<String, Bitmap>();
 
     /** When each picture was last asked for, so a failure is not forever. */
     private static final Map<String, Long> asked = new HashMap<String, Long>();
 
     /** How long a picture that did not arrive is left alone. */
     private static final long AGAIN = 60000;
+
+    public static Bitmap picture(final Context context, final Badge badge) {
+        if (badge == null || badge.image == null || badge.image.length() == 0) return null;
+        return pictureInternal(context, badge.image, badge.fromMargyt);
+    }
 
     /**
      * The picture a badge names, or null for the mod's own note.
@@ -582,21 +839,30 @@ public static final String KEY = "badges_on";
      * minute of network left a badge as a note until the app was restarted.
      */
     public static Bitmap picture(final Context context, final String path) {
-        if (path == null || path.length() == 0) return null;
-        long now = android.os.SystemClock.elapsedRealtime();
-        synchronized (pictures) {
-            Bitmap known = pictures.get(path);
-            if (known != null) return known;
-            Long when = asked.get(path);
-            if (when != null && now - when.longValue() < AGAIN) return null;
-            asked.put(path, Long.valueOf(now));
-        }
+        return pictureInternal(context, path, false);
+    }
 
-        final File cache = new File(context.getFilesDir(), "margyt/badges/" + name(path));
+    private static Bitmap pictureInternal(final Context context, final String path, final boolean fromMargyt) {
+        if (path == null || path.length() == 0) return null;
+        final String key = (fromMargyt ? "m:" : "c:") + path;
+        long now = android.os.SystemClock.elapsedRealtime();
+        Bitmap rawBitmap = null;
+        synchronized (pictures) {
+            rawBitmap = pictures.get(key);
+            if (rawBitmap == null) {
+                Long when = asked.get(key);
+                if (when != null && now - when.longValue() < AGAIN) return null;
+                asked.put(key, Long.valueOf(now));
+            }
+        }
+        if (rawBitmap != null) return applyDimIfNeeded(key, rawBitmap, fromMargyt);
+
+        final File cache = new File(context.getFilesDir(),
+                "margyt/badges/" + (fromMargyt ? "margyt_" : "") + name(path));
         byte[] have = Net.read(cache);
         if (have != null) {
-            Bitmap drawn = remember(path, have);
-            if (drawn != null) return drawn;
+            Bitmap drawn = remember(key, have);
+            if (drawn != null) return applyDimIfNeeded(key, drawn, fromMargyt);
             // a cached file that will not decode is not a picture, and keeping
             // it meant the real one was never fetched again
             cache.delete();
@@ -605,16 +871,32 @@ public static final String KEY = "badges_on";
         Net.away("badge picture", new Runnable() {
             @Override
             public void run() {
-                byte[] raw = Net.bytes(files() + path);
+                byte[] raw = Net.bytes(iconUrl(path, fromMargyt));
                 if (raw == null) return;
                 Net.save(cache, raw);
-                remember(path, raw);
+                remember(key, raw);
             }
         });
         return null;
     }
 
-    private static Bitmap remember(String path, byte[] raw) {
+    private static Bitmap applyDimIfNeeded(String key, Bitmap raw, boolean fromMargyt) {
+        if (!fromMargyt) return raw;
+        float dim = dimLevel();
+        if (dim >= 0.99f) return raw;
+        String dimKey = key + "@" + Math.round(dim * 100);
+        synchronized (dimmedPictures) {
+            Bitmap cached = dimmedPictures.get(dimKey);
+            if (cached != null) return cached;
+        }
+        Bitmap dimmed = dimBitmap(raw, dim);
+        synchronized (dimmedPictures) {
+            dimmedPictures.put(dimKey, dimmed);
+        }
+        return dimmed;
+    }
+
+    private static Bitmap remember(String key, byte[] raw) {
         try {
             Bitmap bitmap = BitmapFactory.decodeByteArray(raw, 0, raw.length);
             if (bitmap == null) return null;
@@ -626,7 +908,7 @@ public static final String KEY = "badges_on";
             // nested in it rather than the class that draws them
             bitmap = lol.xmusya.chromatok.Badge.crop(bitmap);
             synchronized (pictures) {
-                pictures.put(path, bitmap);
+                pictures.put(key, bitmap);
             }
             return bitmap;
         } catch (Throwable ignored) {

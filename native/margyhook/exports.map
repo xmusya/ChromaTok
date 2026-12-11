@@ -1,6 +1,6 @@
 {
   global:
-    Java_cat_narezany_margyt_Lsp_*;
+    Java_lol_xmusya_chromatok_Lsp_*;
   local:
     *;
 };

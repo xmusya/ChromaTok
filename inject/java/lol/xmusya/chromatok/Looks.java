@@ -39,13 +39,18 @@ public final class Looks {
     // ------------------------------------------------------------- the data
 
     static void learn(JSONObject root) {
+        learn(root, false);
+    }
+
+    static void learn(JSONObject root, boolean merge) {
         try {
-            Map<String, int[]> painted = new HashMap<String, int[]>();
+            Map<String, int[]> painted = merge ? new HashMap<String, int[]>(gradients) : new HashMap<String, int[]>();
             JSONObject said = root.optJSONObject("gradients");
             if (said != null) {
                 java.util.Iterator<String> keys = said.keys();
                 while (keys.hasNext()) {
                     String uid = keys.next();
+                    if (merge && painted.containsKey(uid)) continue;
                     JSONArray list = said.optJSONArray(uid);
                     if (list == null || list.length() < 2) continue;
                     int[] colours = new int[list.length()];
